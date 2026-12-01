@@ -1,0 +1,4562 @@
+{
+ "generated_at": "2026-12-01T06:27:38.468841",
+ "label": "post_repair+position_count+exdiv_adjusted",
+ "source": "scripts/_debug/_ai_ledger_extra_stats.json",
+ "notes": [],
+ "verdict_facts": {
+  "tail_horizon": 20,
+  "tail_benchmark": "台股指數（TAIEX）",
+  "tail_trimmed_mean": -0.00283954519194225,
+  "tail_t": -2.7054646696892233,
+  "tail_median": -0.0126219696172587,
+  "tail_mean": 0.009450618699128922,
+  "tail_winsorised_mean": -8.06294916073792e-05,
+  "tail_top1_share": 0.9551626056619007,
+  "tail_events": 9402,
+  "gross_edge_annual": -0.03577826941847235,
+  "screen_rule_trimmed_mean_20d": 0.00818679051349522,
+  "screen_rule_trimmed_mean_annual": 0.10315356047003976,
+  "screen_rule_t_20d": 5.701157530025948,
+  "risk_combinations": 16,
+  "risk_mdd_worst": -0.6708011191603342,
+  "risk_mdd_best": -0.3326136102898809,
+  "risk_limit": 0.25,
+  "cost_min_annual": 0.016651995782044727,
+  "cost_max_annual": 0.15681048340732787,
+  "round_trips_per_year": 62.99999999999999,
+  "round_trips_per_year_min": 27.582089552238806,
+  "cost_note": "the range spans every measured combination: the risk-off grid (a rule that trades on every day) and the clipped rule without the threshold clip"
+ },
+ "price_sanity_verdict": "PASS",
+ "price_sanity_failures": [],
+ "price_sanity_generated_at": "2026-11-30T19:46:49.956438",
+ "price_sanity_scope": {
+  "table": "daily_data2_full",
+  "from": "2020-01-01",
+  "to": "2026-12-31"
+ },
+ "price_sanity_second_edition": {
+  "verdict": "PASS",
+  "failures": [],
+  "checks": {
+   "C1_frozen_ticker_years": {
+    "groups": 19,
+    "rows": 1400,
+    "failing_groups": 0,
+    "zero_close_groups": 14,
+    "short_groups": 11,
+    "non_stock_groups": 10
+   },
+   "C6_fabricated_bars": {
+    "rows": 0,
+    "tickers": 0,
+    "stock_rows": 0,
+    "non_stock_rows": 0,
+    "uncorroborated_rows": 412,
+    "uncorroborated_stock_rows": 0,
+    "note": "a repeated bar is only a defect when a second source contradicts it; a row no source can vouch for is reported here and does not fail the gate"
+   },
+   "C3_lineage_agreement": {
+    "rows_compared": 3715230,
+    "mismatches": 0,
+    "missing_in_daily_data": 1007163,
+    "null_close": 0,
+    "coverage_rate": 0.72891
+   },
+   "C4_gap_distribution": {
+    "rows": 3649262,
+    "gaps": 714,
+    "threshold": 0.3
+   },
+   "C5_isolated_outliers": {
+    "rows": 25,
+    "corroborated_by_a_source": 10,
+    "contradicted_by_a_source": 0,
+    "no_source_at_all": 15,
+    "stock_contradicted": 0,
+    "non_stock_contradicted": 0,
+    "stock_no_source": 0,
+    "non_stock_no_source": 15
+   }
+  },
+  "non_stock_findings": {
+   "c1_frozen_groups": 10,
+   "c5_contradicted": 0,
+   "c5_no_source": 15,
+   "c6_fabricated": 0,
+   "note": "the 26 sector index series are counted here; they are not tradable, they are not in any entry pool, and their rows cannot have moved a position"
+  }
+ },
+ "price_sanity_first_edition": {
+  "verdict": "FAIL",
+  "failures": [
+   "C1: 12 frozen ticker-years (1382 rows)",
+   "C3: 0 mismatches, 661639 missing in daily_data",
+   "C5: 27 isolated one-row outliers (24 tickers)",
+   "C5: 1 mass-corrupted date(s)"
+  ],
+  "checks": {
+   "C1_frozen_ticker_years": {
+    "groups": 12,
+    "rows": 1382
+   },
+   "C2_cross_year_duplicates": {
+    "groups": 391405,
+    "rows": 2066225,
+    "tickers": 2472
+   },
+   "C3_lineage_agreement": {
+    "rows_compared": 3251572,
+    "mismatches": 0,
+    "missing_in_daily_data": 661639,
+    "mismatch_rate": 0.0
+   },
+   "C4_gap_distribution": {
+    "threshold": 0.3,
+    "warn_rate": 0.015,
+    "rows": 3188068,
+    "gaps": 623,
+    "overall_rate": 0.00019541615799913929
+   },
+   "C5_isolated_outliers": {
+    "rows": 27,
+    "tickers": 24,
+    "dates": 13,
+    "mass_date_threshold": 5
+   }
+  }
+ },
+ "price_snapshot": {
+  "scope": {
+   "table": "daily_data2_full",
+   "from": "2020-01-01",
+   "to": "2026-12-31"
+  },
+  "sanity_generated_at": "2026-11-30T19:46:49.956438",
+  "C1_frozen_ticker_years": 0,
+  "C1_frozen_groups": 19,
+  "C3_mismatches": 0,
+  "C5_isolated_outliers": 0,
+  "C6_fabricated_bars": 0
+ },
+ "event_study": {
+  "label": "MR 進場池（e240 > 0 且 e60 < 0）",
+  "population": "重建的 2020-2026 全歷史母體（1,608 場重建 pick）",
+  "horizon_label": 20,
+  "horizons": [
+   {
+    "days": 1,
+    "events": 870,
+    "hit": 0.48,
+    "mean": 0.00016,
+    "median": -0.0007199999999999999,
+    "t": 0.13
+   },
+   {
+    "days": 5,
+    "events": 862,
+    "hit": 0.527,
+    "mean": 0.00739,
+    "median": 0.00501,
+    "t": 2.78
+   },
+   {
+    "days": 10,
+    "events": 862,
+    "hit": 0.532,
+    "mean": 0.01472,
+    "median": 0.0035199999999999997,
+    "t": 4.04
+   },
+   {
+    "days": 20,
+    "events": 858,
+    "hit": 0.522,
+    "mean": 0.021349999999999997,
+    "median": 0.00597,
+    "t": 4.07
+   },
+   {
+    "days": 60,
+    "events": 857,
+    "hit": 0.433,
+    "mean": 0.0007099999999999999,
+    "median": -0.04873,
+    "t": 0.06
+   }
+  ],
+  "by_year": [
+   {
+    "year": 2020,
+    "n": 47,
+    "mean": 0.06188
+   },
+   {
+    "year": 2021,
+    "n": 120,
+    "mean": 0.04459
+   },
+   {
+    "year": 2022,
+    "n": 265,
+    "mean": -0.02752
+   },
+   {
+    "year": 2023,
+    "n": 106,
+    "mean": -0.04385
+   },
+   {
+    "year": 2024,
+    "n": 126,
+    "mean": 0.05551999999999999
+   },
+   {
+    "year": 2025,
+    "n": 154,
+    "mean": 0.06552
+   },
+   {
+    "year": 2026,
+    "n": 40,
+    "mean": 0.12015
+   }
+  ],
+  "signal_dates": 542,
+  "raw_stdout_tail": [
+   "saved: scripts/_debug/_market_curve.json, scripts/_debug/_mr_event_study.json"
+  ]
+ },
+ "concentration": {
+  "population": "重建的 2020-2026 全歷史母體（1608 場重建 pick）",
+  "events": 870,
+  "tickers": 60,
+  "signal_dates": 544,
+  "total_dates": 1608,
+  "zero_signal_share": 0.6616915422885572,
+  "top10_share": 0.6402298850574712,
+  "top10": [
+   {
+    "ticker": "2454",
+    "events": 144,
+    "share": 0.16551724137931034
+   },
+   {
+    "ticker": "6415",
+    "events": 93,
+    "share": 0.10689655172413794
+   },
+   {
+    "ticker": "8046",
+    "events": 51,
+    "share": 0.05862068965517241
+   },
+   {
+    "ticker": "2357",
+    "events": 45,
+    "share": 0.05172413793103448
+   },
+   {
+    "ticker": "2330",
+    "events": 43,
+    "share": 0.04942528735632184
+   },
+   {
+    "ticker": "6446",
+    "events": 41,
+    "share": 0.047126436781609195
+   },
+   {
+    "ticker": "2308",
+    "events": 39,
+    "share": 0.04482758620689655
+   },
+   {
+    "ticker": "8069",
+    "events": 35,
+    "share": 0.040229885057471264
+   },
+   {
+    "ticker": "8454",
+    "events": 34,
+    "share": 0.03908045977011494
+   },
+   {
+    "ticker": "6669",
+    "events": 32,
+    "share": 0.0367816091954023
+   }
+  ]
+ },
+ "tail_test": {
+  "S1_10_eq": {
+   "n": 9636,
+   "mean": 0.008471674990452706,
+   "median": -0.00621471574853405,
+   "trim5": 0.002048475601758064,
+   "wins30": 0.00578999176189773,
+   "t_trim": 2.5844005177482696,
+   "top1pct_share": 0.6476727111285518
+  },
+  "S1_10_eq_noBadDates": {
+   "n": 9624,
+   "mean": 0.008487891865153136,
+   "median": -0.00621471574853405,
+   "trim5": 0.0020575950671762816,
+   "wins30": 0.005802864891924151,
+   "t_trim": 2.5942253544843505,
+   "top1pct_share": 0.6472413036491363
+  },
+  "S1_10_twii": {
+   "n": 9456,
+   "mean": 0.006577128455896842,
+   "median": -0.0049446202531645556,
+   "trim5": 0.0006881453364574149,
+   "wins30": 0.004068766006979966,
+   "t_trim": 0.928128088165507,
+   "top1pct_share": 0.8280283882673011
+  },
+  "S1_10_twii_noBadDates": {
+   "n": 9444,
+   "mean": 0.006539473045281126,
+   "median": -0.004960198293391782,
+   "trim5": 0.0006379941017176395,
+   "wins30": 0.004027923350558765,
+   "t_trim": 0.8603532605071873,
+   "top1pct_share": 0.8338545091532947
+  },
+  "S1_20_eq": {
+   "n": 9630,
+   "mean": 0.012624786006940576,
+   "median": -0.014006595275320777,
+   "trim5": -0.0007376562746907203,
+   "wins30": 0.001897491836055677,
+   "t_trim": -0.6504013741327819,
+   "top1pct_share": 0.7144416908320592
+  },
+  "S1_20_eq_noBadDates": {
+   "n": 9618,
+   "mean": 0.01261468550039564,
+   "median": -0.014053480957098019,
+   "trim5": -0.0007550751141066883,
+   "wins30": 0.0018740073068396444,
+   "t_trim": -0.6649844488007836,
+   "top1pct_share": 0.7159058347065551
+  },
+  "S1_20_twii": {
+   "n": 9402,
+   "mean": 0.009450618699128922,
+   "median": -0.0126219696172587,
+   "trim5": -0.00283954519194225,
+   "wins30": -8.06294916073792e-05,
+   "t_trim": -2.7054646696892233,
+   "top1pct_share": 0.9551626056619007
+  },
+  "S1_20_twii_noBadDates": {
+   "n": 9390,
+   "mean": 0.009374015444480502,
+   "median": -0.012657319269359424,
+   "trim5": -0.0029231279599870735,
+   "wins30": -0.00016372738090629876,
+   "t_trim": -2.782718079538362,
+   "top1pct_share": 0.9564585358251914
+  },
+  "S1_60_eq": {
+   "n": 9618,
+   "mean": 0.032131277849836874,
+   "median": -0.04121276294966836,
+   "trim5": -0.00802940278898133,
+   "wins30": -0.016115824212052883,
+   "t_trim": -3.8959136959283898,
+   "top1pct_share": 0.7297111690846125
+  },
+  "S1_60_eq_noBadDates": {
+   "n": 9606,
+   "mean": 0.03185584764196615,
+   "median": -0.041257491934197366,
+   "trim5": -0.008203513330592513,
+   "wins30": -0.016214871296031427,
+   "t_trim": -3.981509156020581,
+   "top1pct_share": 0.7349337791008782
+  },
+  "S1_60_twii": {
+   "n": 9390,
+   "mean": 0.019149811265398532,
+   "median": -0.03224436545282372,
+   "trim5": -0.016855607602000857,
+   "wins30": -0.01949652754359333,
+   "t_trim": -9.270147330602214,
+   "top1pct_share": 1.1962455802764558
+  },
+  "S1_60_twii_noBadDates": {
+   "n": 9378,
+   "mean": 0.018771499536503325,
+   "median": -0.03240920988856377,
+   "trim5": -0.01706683979540066,
+   "wins30": -0.019662923195182792,
+   "t_trim": -9.385697106897178,
+   "top1pct_share": 1.2177346073941058
+  },
+  "S2_10_eq": {
+   "n": 9636,
+   "mean": 0.015551998711181335,
+   "median": -0.005636486293932763,
+   "trim5": 0.006696404906992878,
+   "wins30": 0.010168661755901517,
+   "t_trim": 6.817585605701943,
+   "top1pct_share": 0.44091394637373504
+  },
+  "S2_10_eq_noBadDates": {
+   "n": 9624,
+   "mean": 0.015601890347452038,
+   "median": -0.0056362517745141005,
+   "trim5": 0.0067389494615593785,
+   "wins30": 0.010211841001953667,
+   "t_trim": 6.855917471292275,
+   "top1pct_share": 0.44005200423011887
+  },
+  "S2_10_twii": {
+   "n": 9456,
+   "mean": 0.013417205404216965,
+   "median": -0.005139550928352499,
+   "trim5": 0.0049512172560417424,
+   "wins30": 0.008260725643585258,
+   "t_trim": 5.194437895980555,
+   "top1pct_share": 0.5137314369543747
+  },
+  "S2_10_twii_noBadDates": {
+   "n": 9444,
+   "mean": 0.013413561317625328,
+   "median": -0.005142440528977943,
+   "trim5": 0.004935216478212389,
+   "wins30": 0.008250529486141484,
+   "t_trim": 5.17486992443692,
+   "top1pct_share": 0.5145239524861983
+  },
+  "S2_20_eq": {
+   "n": 9630,
+   "mean": 0.029457108673162723,
+   "median": -0.01491780226891326,
+   "trim5": 0.01051058634970496,
+   "wins30": 0.008257377929214401,
+   "t_trim": 7.193143892026193,
+   "top1pct_share": 0.3914062574266551
+  },
+  "S2_20_eq_noBadDates": {
+   "n": 9618,
+   "mean": 0.029482357474557238,
+   "median": -0.014929084629186962,
+   "trim5": 0.01053653741251246,
+   "wins30": 0.008256176661059381,
+   "t_trim": 7.201058706656285,
+   "top1pct_share": 0.39155897960354535
+  },
+  "S2_20_twii": {
+   "n": 9402,
+   "mean": 0.02605388423921173,
+   "median": -0.013212168246144906,
+   "trim5": 0.00818679051349522,
+   "wins30": 0.0067157765778776855,
+   "t_trim": 5.701157530025948,
+   "top1pct_share": 0.4467089467544837
+  },
+  "S2_20_twii_noBadDates": {
+   "n": 9390,
+   "mean": 0.026013195889595036,
+   "median": -0.013244655239452396,
+   "trim5": 0.00813749756033273,
+   "wins30": 0.00665606086585254,
+   "t_trim": 5.660624641906352,
+   "top1pct_share": 0.4445048127082456
+  },
+  "S2_60_eq": {
+   "n": 9618,
+   "mean": 0.0743782551543569,
+   "median": -0.045692902048116046,
+   "trim5": 0.009519640795773221,
+   "wins30": -0.01493166500928052,
+   "t_trim": 3.6063293451324956,
+   "top1pct_share": 0.5041294714201435
+  },
+  "S2_60_eq_noBadDates": {
+   "n": 9606,
+   "mean": 0.07418072011089077,
+   "median": -0.04571597345611056,
+   "trim5": 0.009339309861294644,
+   "wins30": -0.015004113391192694,
+   "t_trim": 3.539026821343973,
+   "top1pct_share": 0.5061033576164058
+  },
+  "S2_60_twii": {
+   "n": 9390,
+   "mean": 0.06315664332388528,
+   "median": -0.0387163820493045,
+   "trim5": 0.0007543337692075811,
+   "wins30": -0.01734269148408459,
+   "t_trim": 0.30024645241848963,
+   "top1pct_share": 0.5920586892394055
+  },
+  "S2_60_twii_noBadDates": {
+   "n": 9378,
+   "mean": 0.06286037245725475,
+   "median": -0.03881243223079045,
+   "trim5": 0.0005480342144743425,
+   "wins30": -0.017480600970784903,
+   "t_trim": 0.21807817543422414,
+   "top1pct_share": 0.5956103187270928
+  },
+  "S3_10_eq": {
+   "n": 19272,
+   "mean": 0.012347865381635533,
+   "median": -0.003388662399611775,
+   "trim5": 0.005918321993270696,
+   "wins30": 0.009285229510660345,
+   "t_trim": 9.64758048798624,
+   "top1pct_share": 0.47789699396843666
+  },
+  "S3_10_eq_noBadDates": {
+   "n": 19248,
+   "mean": 0.012371054976884751,
+   "median": -0.003385694467373579,
+   "trim5": 0.005939571101762149,
+   "wins30": 0.009304600357940764,
+   "t_trim": 9.676613159161231,
+   "top1pct_share": 0.4775959385737515
+  },
+  "S3_10_twii": {
+   "n": 18912,
+   "mean": 0.01025757140815021,
+   "median": -0.0026116817274874915,
+   "trim5": 0.004351279921120732,
+   "wins30": 0.007417843351927236,
+   "t_trim": 7.450833557007104,
+   "top1pct_share": 0.5770480348304201
+  },
+  "S3_10_twii_noBadDates": {
+   "n": 18888,
+   "mean": 0.01022677289009002,
+   "median": -0.002642378674724166,
+   "trim5": 0.004315089403333139,
+   "wins30": 0.007383436539005262,
+   "t_trim": 7.385774350915576,
+   "top1pct_share": 0.5773120549327806
+  },
+  "S3_20_eq": {
+   "n": 19260,
+   "mean": 0.022331520507071368,
+   "median": -0.008506624854652367,
+   "trim5": 0.008847370309281156,
+   "wins30": 0.009656141282241765,
+   "t_trim": 9.859121076003321,
+   "top1pct_share": 0.4361025433494203
+  },
+  "S3_20_eq_noBadDates": {
+   "n": 19236,
+   "mean": 0.022352233204086577,
+   "median": -0.008506624854652367,
+   "trim5": 0.008866546015957596,
+   "wins30": 0.009661039407547894,
+   "t_trim": 9.869978846940944,
+   "top1pct_share": 0.43624203270442075
+  },
+  "S3_20_twii": {
+   "n": 18804,
+   "mean": 0.018228724241360947,
+   "median": -0.007387417813582209,
+   "trim5": 0.005864043718735441,
+   "wins30": 0.007236069141064355,
+   "t_trim": 6.867106531127144,
+   "top1pct_share": 0.5340517778210445
+  },
+  "S3_20_twii_noBadDates": {
+   "n": 18780,
+   "mean": 0.018182495624023146,
+   "median": -0.007450692786176827,
+   "trim5": 0.005803063574637906,
+   "wins30": 0.007178635339302352,
+   "t_trim": 6.791618601398962,
+   "top1pct_share": 0.5340120019461253
+  },
+  "S3_60_eq": {
+   "n": 19236,
+   "mean": 0.05910618963950151,
+   "median": -0.028943820751105576,
+   "trim5": 0.015606198704817487,
+   "wins30": -0.0017305569502210861,
+   "t_trim": 9.490702169508733,
+   "top1pct_share": 0.47286635628114615
+  },
+  "S3_60_eq_noBadDates": {
+   "n": 19212,
+   "mean": 0.058922877622667236,
+   "median": -0.028955757179517483,
+   "trim5": 0.015482281453463888,
+   "wins30": -0.0017841408071734063,
+   "t_trim": 9.415445243005026,
+   "top1pct_share": 0.4745245222002723
+  },
+  "S3_60_twii": {
+   "n": 18780,
+   "mean": 0.045246249801284465,
+   "median": -0.02092276409588556,
+   "trim5": 0.0056560993883755925,
+   "wins30": -0.004896479747586541,
+   "t_trim": 3.71812543595147,
+   "top1pct_share": 0.6122188134032802
+  },
+  "S3_60_twii_noBadDates": {
+   "n": 18756,
+   "mean": 0.044961171775103156,
+   "median": -0.02106701648598408,
+   "trim5": 0.005473486711457108,
+   "wins30": -0.005015167640860945,
+   "t_trim": 3.5974668216547476,
+   "top1pct_share": 0.6161253631251199
+  }
+ },
+ "live_rule_tail_test": {
+  "horizon": 20,
+  "benchmark": "台股指數（TAIEX）",
+  "trimmed_mean_twii": -0.00283954519194225,
+  "t": -2.7054646696892233,
+  "mean": 0.009450618699128922,
+  "median": -0.0126219696172587,
+  "winsorised_mean": -8.06294916073792e-05,
+  "top1_share": 0.9551626056619007,
+  "events": 9402
+ },
+ "portfolio_gate": {
+  "verdict": "REJECTED",
+  "mdd": -0.7031719953417787,
+  "mdd_limit": 0.25,
+  "excess_paired_bench_v2": 0.6125463254280681,
+  "excess_paired_taiex": -0.13257534166958118,
+  "rule": "S2 必須在兩個基準上曝險配對超額 > 0 且 MDD <= 25%",
+  "decision": "AIV3 不採用 S2：訊號層級有 edge、帳戶層級沒有",
+  "checks": {
+   "excess_paired_bench_v2_positive": true,
+   "excess_paired_taiex_positive": false,
+   "mdd_within_limit": false
+  },
+  "selections": {
+   "S1": {
+    "sessions": 1667,
+    "net": 1.176972695445,
+    "mdd": -0.7020587517951097,
+    "avg_exposure": 0.8315768472138276,
+    "avg_positions": 4.845830833833233,
+    "trades": 1944,
+    "turnover_annual": 48.19528966824583,
+    "cost_annual": 0.1655608110065147,
+    "top3_concentration": 0.7414170059705079,
+    "annualised_net_return": 0.12479442791121342,
+    "excess_paired": {
+     "BENCH-v2": 0.127357225701346,
+     "TAIEX": -0.5955228202941076
+    },
+    "exits": {
+     "dropped_out": 710,
+     "stop_loss": 80,
+     "hold_cap": 179,
+     "danger_maintenance": 1
+    },
+    "weight": 0.16666666666666666,
+    "order": "ticker_asc"
+   },
+   "S2": {
+    "sessions": 1667,
+    "net": 1.685242801500002,
+    "mdd": -0.7031719953417787,
+    "avg_exposure": 0.846484458338953,
+    "avg_positions": 4.92741451709658,
+    "trades": 1794,
+    "turnover_annual": 44.913277601195425,
+    "cost_annual": 0.20368643581403725,
+    "top3_concentration": 0.58531995988505,
+    "annualised_net_return": 0.1610457807013146,
+    "excess_paired": {
+     "BENCH-v2": 0.6125463254280681,
+     "TAIEX": -0.13257534166958118
+    },
+    "exits": {
+     "stop_loss": 113,
+     "hold_cap": 198,
+     "dropped_out": 582,
+     "danger_maintenance": 2
+    },
+    "weight": 0.16666666666666666,
+    "order": "score_desc"
+   },
+   "S3": {
+    "sessions": 1667,
+    "net": 2.7628194139875006,
+    "mdd": -0.579027006937626,
+    "avg_exposure": 0.886644175925311,
+    "avg_positions": 10.286742651469707,
+    "trades": 4593,
+    "turnover_annual": 56.85873248057219,
+    "cost_annual": 0.3028653619167067,
+    "top3_concentration": 0.271187186553444,
+    "annualised_net_return": 0.22180028589060874,
+    "excess_paired": {
+     "BENCH-v2": 1.6272744473435314,
+     "TAIEX": 0.820256027190112
+    },
+    "exits": {
+     "dropped_out": 1709,
+     "stop_loss": 198,
+     "hold_cap": 381,
+     "danger_maintenance": 6
+    },
+    "weight": 0.08333333333333333,
+    "order": "ticker_asc"
+   }
+  },
+  "population": {
+   "source": "C:\\Users\\icemo\\Projects\\tw-invest-suite\\scripts\\_debug\\_history_picks",
+   "published_sessions": 1608,
+   "first": "2020-01-02",
+   "last": "2026-11-24",
+   "rule_calendar_sessions": 1667,
+   "trading_days_without_a_published_list": 59,
+   "mother_tickers": 1490,
+   "long_tickers": 271,
+   "long_picks_per_day": 12,
+   "short_picks_per_day": 12,
+   "mean_long_list_size": 12.0
+  }
+ },
+ "regimes": [
+  {
+   "regime": "2020",
+   "sessions": 245,
+   "start_date": "2020-01-02",
+   "end_date": "2020-12-31",
+   "published_sessions": 245,
+   "signal_only": {
+    "zero_signal_share": 0.8571428571428571,
+    "avg_signals": 0.19183673469387755,
+    "published_days_with_no_signal": 210,
+    "avg_exposure": 0.08463705415499496,
+    "avg_positions": 0.5020408163265306,
+    "exposure_paired_excess_bench": 0.0021130219145113482,
+    "exposure_paired_excess_taiex": 0.004832770988709267,
+    "exposure_paired_excess": 0.0021130219145113482,
+    "net_return": 0.023370009900000266,
+    "max_drawdown": -0.05593513688202212,
+    "trades": 30,
+    "buys": 15,
+    "sells": 15,
+    "max_positions_observed": 4,
+    "market_at_exposure_bench": 0.021256987985488918,
+    "market_at_exposure_taiex": 0.018537238911291,
+    "start_equity": 1000000.0,
+    "end_equity": 1023370.0099000002
+   },
+   "full_pool": {
+    "zero_signal_share": 0.0,
+    "avg_signals": 12.0,
+    "published_days_with_no_signal": 0,
+    "avg_exposure": 0.8901736788221852,
+    "avg_positions": 10.289795918367346,
+    "exposure_paired_excess_bench": 0.17962020348128682,
+    "exposure_paired_excess_taiex": 0.2127896110474552,
+    "exposure_paired_excess": 0.17962020348128682,
+    "net_return": 0.4068512433294995,
+    "max_drawdown": -0.30193397829250035,
+    "trades": 575,
+    "buys": 293,
+    "sells": 282,
+    "max_positions_observed": 12,
+    "market_at_exposure_bench": 0.2272310398482127,
+    "market_at_exposure_taiex": 0.19406163228204432,
+    "start_equity": 1000000.0,
+    "end_equity": 1406851.2433294996,
+    "note": "weight=1/12、max_positions=12：母體的 long 名單在每一個發佈日都是 12 檔（見 anomalies/long_list_size_histogram），所以 1/N 等權在此母體裡 N 是常數 12，1/12 就是 1/N，不是近似。與字面 1/N 等權的差異：(1) 引擎以 floor(budget/price) 的整股/零股下單，權重有整股誤差；(2) 手續費從現金支付，第 12 檔在現金不足時可能買不滿；(3) 引擎只在進場時定權重、不做每日再平衡，持有期間權重會漂移，所以是「進場等權」而非「持續等權」。字面規格版本（每檔 equity/6）見 sensitivity/full_pool_weight_1_6：現金上限讓第 7 檔永遠買不滿。"
+   },
+   "kill_switch": {
+    "implemented": true,
+    "scope": "policy",
+    "blocked_days_signal_only": 30,
+    "transitions": [
+     {
+      "date": "2020-04-09",
+      "from": "CLOSED",
+      "to": "OPEN"
+     },
+     {
+      "date": "2020-04-23",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2020-07-21",
+      "from": "HALF-OPEN",
+      "to": "OPEN"
+     },
+     {
+      "date": "2020-08-04",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2020-10-30",
+      "from": "HALF-OPEN",
+      "to": "OPEN"
+     },
+     {
+      "date": "2020-11-13",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     }
+    ]
+   }
+  },
+  {
+   "regime": "2021",
+   "sessions": 244,
+   "start_date": "2021-01-04",
+   "end_date": "2021-12-30",
+   "published_sessions": 244,
+   "signal_only": {
+    "zero_signal_share": 0.6352459016393442,
+    "avg_signals": 0.4918032786885246,
+    "published_days_with_no_signal": 155,
+    "avg_exposure": 0.1790992837960552,
+    "avg_positions": 1.028688524590164,
+    "exposure_paired_excess_bench": 0.21253170336641847,
+    "exposure_paired_excess_taiex": 0.22493189004151182,
+    "exposure_paired_excess": 0.21253170336641847,
+    "net_return": 0.26586929272198145,
+    "max_drawdown": -0.06297514933353676,
+    "trades": 56,
+    "buys": 28,
+    "sells": 28,
+    "max_positions_observed": 6,
+    "market_at_exposure_bench": 0.053337589355562987,
+    "market_at_exposure_taiex": 0.04093740268046964,
+    "start_equity": 1023370.0099000002,
+    "end_equity": 1295452.6706250005
+   },
+   "full_pool": {
+    "zero_signal_share": 0.0,
+    "avg_signals": 12.0,
+    "published_days_with_no_signal": 0,
+    "avg_exposure": 0.9018908053648056,
+    "avg_positions": 10.405737704918034,
+    "exposure_paired_excess_bench": 0.24378669551635124,
+    "exposure_paired_excess_taiex": 0.31613149185239675,
+    "exposure_paired_excess": 0.24378669551635124,
+    "net_return": 0.5287862707992539,
+    "max_drawdown": -0.3070356449660675,
+    "trades": 720,
+    "buys": 360,
+    "sells": 360,
+    "max_positions_observed": 12,
+    "market_at_exposure_bench": 0.28499957528290265,
+    "market_at_exposure_taiex": 0.21265477894685714,
+    "start_equity": 1406851.2433294996,
+    "end_equity": 2150774.8658589995,
+    "note": "weight=1/12、max_positions=12：母體的 long 名單在每一個發佈日都是 12 檔（見 anomalies/long_list_size_histogram），所以 1/N 等權在此母體裡 N 是常數 12，1/12 就是 1/N，不是近似。與字面 1/N 等權的差異：(1) 引擎以 floor(budget/price) 的整股/零股下單，權重有整股誤差；(2) 手續費從現金支付，第 12 檔在現金不足時可能買不滿；(3) 引擎只在進場時定權重、不做每日再平衡，持有期間權重會漂移，所以是「進場等權」而非「持續等權」。字面規格版本（每檔 equity/6）見 sensitivity/full_pool_weight_1_6：現金上限讓第 7 檔永遠買不滿。"
+   },
+   "kill_switch": {
+    "implemented": true,
+    "scope": "policy",
+    "blocked_days_signal_only": 10,
+    "transitions": [
+     {
+      "date": "2021-02-17",
+      "from": "HALF-OPEN",
+      "to": "CLOSED"
+     },
+     {
+      "date": "2021-05-18",
+      "from": "CLOSED",
+      "to": "OPEN"
+     },
+     {
+      "date": "2021-06-01",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2021-08-25",
+      "from": "HALF-OPEN",
+      "to": "CLOSED"
+     }
+    ]
+   }
+  },
+  {
+   "regime": "2022",
+   "sessions": 246,
+   "start_date": "2022-01-03",
+   "end_date": "2022-12-30",
+   "published_sessions": 246,
+   "signal_only": {
+    "zero_signal_share": 0.4186991869918699,
+    "avg_signals": 1.0772357723577235,
+    "published_days_with_no_signal": 103,
+    "avg_exposure": 0.18396934739816784,
+    "avg_positions": 1.0975609756097562,
+    "exposure_paired_excess_bench": -0.12607464386935208,
+    "exposure_paired_excess_taiex": -0.10128314438467889,
+    "exposure_paired_excess": -0.12607464386935208,
+    "net_return": -0.14406591000731672,
+    "max_drawdown": -0.1892487901374742,
+    "trades": 104,
+    "buys": 52,
+    "sells": 52,
+    "max_positions_observed": 5,
+    "market_at_exposure_bench": -0.017991266137964645,
+    "market_at_exposure_taiex": -0.04278276562263783,
+    "start_equity": 1295452.6706250005,
+    "end_equity": 1108822.102760001
+   },
+   "full_pool": {
+    "zero_signal_share": 0.0,
+    "avg_signals": 12.0,
+    "published_days_with_no_signal": 0,
+    "avg_exposure": 0.8774472841055517,
+    "avg_positions": 10.207317073170731,
+    "exposure_paired_excess_bench": -0.3544161251690201,
+    "exposure_paired_excess_taiex": -0.2492356532969192,
+    "exposure_paired_excess": -0.3544161251690201,
+    "net_return": -0.4470567996242736,
+    "max_drawdown": -0.5080448094129741,
+    "trades": 777,
+    "buys": 389,
+    "sells": 388,
+    "max_positions_observed": 12,
+    "market_at_exposure_bench": -0.09264067445525348,
+    "market_at_exposure_taiex": -0.19782114632735437,
+    "start_equity": 2150774.8658589995,
+    "end_equity": 1189256.3376157489,
+    "note": "weight=1/12、max_positions=12：母體的 long 名單在每一個發佈日都是 12 檔（見 anomalies/long_list_size_histogram），所以 1/N 等權在此母體裡 N 是常數 12，1/12 就是 1/N，不是近似。與字面 1/N 等權的差異：(1) 引擎以 floor(budget/price) 的整股/零股下單，權重有整股誤差；(2) 手續費從現金支付，第 12 檔在現金不足時可能買不滿；(3) 引擎只在進場時定權重、不做每日再平衡，持有期間權重會漂移，所以是「進場等權」而非「持續等權」。字面規格版本（每檔 equity/6）見 sensitivity/full_pool_weight_1_6：現金上限讓第 7 檔永遠買不滿。"
+   },
+   "kill_switch": {
+    "implemented": true,
+    "scope": "policy",
+    "blocked_days_signal_only": 30,
+    "transitions": [
+     {
+      "date": "2022-01-18",
+      "from": "CLOSED",
+      "to": "OPEN"
+     },
+     {
+      "date": "2022-02-10",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2022-05-11",
+      "from": "HALF-OPEN",
+      "to": "OPEN"
+     },
+     {
+      "date": "2022-05-25",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2022-07-21",
+      "from": "HALF-OPEN",
+      "to": "CLOSED"
+     },
+     {
+      "date": "2022-10-17",
+      "from": "CLOSED",
+      "to": "OPEN"
+     },
+     {
+      "date": "2022-10-31",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     }
+    ]
+   }
+  },
+  {
+   "regime": "2023",
+   "sessions": 239,
+   "start_date": "2023-01-03",
+   "end_date": "2023-12-29",
+   "published_sessions": 239,
+   "signal_only": {
+    "zero_signal_share": 0.6234309623430963,
+    "avg_signals": 0.4435146443514644,
+    "published_days_with_no_signal": 149,
+    "avg_exposure": 0.0991006985950682,
+    "avg_positions": 0.5899581589958159,
+    "exposure_paired_excess_bench": -0.07250985577902547,
+    "exposure_paired_excess_taiex": -0.06817557174529132,
+    "exposure_paired_excess": -0.07250985577902547,
+    "net_return": -0.04365552329540601,
+    "max_drawdown": -0.06493903906767129,
+    "trades": 40,
+    "buys": 20,
+    "sells": 20,
+    "max_positions_observed": 4,
+    "market_at_exposure_bench": 0.02885433248361946,
+    "market_at_exposure_taiex": 0.024520048449885312,
+    "start_equity": 1108822.102760001,
+    "end_equity": 1060415.8936225008
+   },
+   "full_pool": {
+    "zero_signal_share": 0.0,
+    "avg_signals": 12.0,
+    "published_days_with_no_signal": 0,
+    "avg_exposure": 0.8976545042073286,
+    "avg_positions": 10.510460251046025,
+    "exposure_paired_excess_bench": 0.13038003891800787,
+    "exposure_paired_excess_taiex": 0.1801390587641989,
+    "exposure_paired_excess": 0.13038003891800787,
+    "net_return": 0.4188089096817813,
+    "max_drawdown": -0.20670706697000996,
+    "trades": 669,
+    "buys": 334,
+    "sells": 335,
+    "max_positions_observed": 12,
+    "market_at_exposure_bench": 0.28842887076377344,
+    "market_at_exposure_taiex": 0.23866985091758242,
+    "start_equity": 1189256.3376157489,
+    "end_equity": 1687327.487704749,
+    "note": "weight=1/12、max_positions=12：母體的 long 名單在每一個發佈日都是 12 檔（見 anomalies/long_list_size_histogram），所以 1/N 等權在此母體裡 N 是常數 12，1/12 就是 1/N，不是近似。與字面 1/N 等權的差異：(1) 引擎以 floor(budget/price) 的整股/零股下單，權重有整股誤差；(2) 手續費從現金支付，第 12 檔在現金不足時可能買不滿；(3) 引擎只在進場時定權重、不做每日再平衡，持有期間權重會漂移，所以是「進場等權」而非「持續等權」。字面規格版本（每檔 equity/6）見 sensitivity/full_pool_weight_1_6：現金上限讓第 7 檔永遠買不滿。"
+   },
+   "kill_switch": {
+    "implemented": true,
+    "scope": "policy",
+    "blocked_days_signal_only": 30,
+    "transitions": [
+     {
+      "date": "2023-02-03",
+      "from": "HALF-OPEN",
+      "to": "OPEN"
+     },
+     {
+      "date": "2023-02-17",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2023-05-22",
+      "from": "HALF-OPEN",
+      "to": "OPEN"
+     },
+     {
+      "date": "2023-06-05",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2023-08-31",
+      "from": "HALF-OPEN",
+      "to": "OPEN"
+     },
+     {
+      "date": "2023-09-14",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2023-10-17",
+      "from": "HALF-OPEN",
+      "to": "CLOSED"
+     }
+    ]
+   }
+  },
+  {
+   "regime": "2024",
+   "sessions": 242,
+   "start_date": "2024-01-02",
+   "end_date": "2024-12-31",
+   "published_sessions": 242,
+   "signal_only": {
+    "zero_signal_share": 0.6735537190082644,
+    "avg_signals": 0.5206611570247934,
+    "published_days_with_no_signal": 163,
+    "avg_exposure": 0.1730736807782454,
+    "avg_positions": 0.987603305785124,
+    "exposure_paired_excess_bench": 0.13840350195372397,
+    "exposure_paired_excess_taiex": 0.11525179271590447,
+    "exposure_paired_excess": 0.13840350195372397,
+    "net_return": 0.162723870213348,
+    "max_drawdown": -0.08087966913798428,
+    "trades": 53,
+    "buys": 27,
+    "sells": 26,
+    "max_positions_observed": 4,
+    "market_at_exposure_bench": 0.024320368259624026,
+    "market_at_exposure_taiex": 0.04747207749744353,
+    "start_equity": 1060415.8936225008,
+    "end_equity": 1232970.8718685
+   },
+   "full_pool": {
+    "zero_signal_share": 0.0,
+    "avg_signals": 12.0,
+    "published_days_with_no_signal": 0,
+    "avg_exposure": 0.871324350359156,
+    "avg_positions": 10.148760330578513,
+    "exposure_paired_excess_bench": -0.2423330078374465,
+    "exposure_paired_excess_taiex": -0.37001126484497704,
+    "exposure_paired_excess": -0.2423330078374465,
+    "net_return": -0.12311880166463018,
+    "max_drawdown": -0.2513655025751461,
+    "trades": 696,
+    "buys": 348,
+    "sells": 348,
+    "max_positions_observed": 11,
+    "market_at_exposure_bench": 0.1192142061728163,
+    "market_at_exposure_taiex": 0.24689246318034686,
+    "start_equity": 1687327.487704749,
+    "end_equity": 1479585.7494027494,
+    "note": "weight=1/12、max_positions=12：母體的 long 名單在每一個發佈日都是 12 檔（見 anomalies/long_list_size_histogram），所以 1/N 等權在此母體裡 N 是常數 12，1/12 就是 1/N，不是近似。與字面 1/N 等權的差異：(1) 引擎以 floor(budget/price) 的整股/零股下單，權重有整股誤差；(2) 手續費從現金支付，第 12 檔在現金不足時可能買不滿；(3) 引擎只在進場時定權重、不做每日再平衡，持有期間權重會漂移，所以是「進場等權」而非「持續等權」。字面規格版本（每檔 equity/6）見 sensitivity/full_pool_weight_1_6：現金上限讓第 7 檔永遠買不滿。"
+   },
+   "kill_switch": {
+    "implemented": true,
+    "scope": "policy",
+    "blocked_days_signal_only": 20,
+    "transitions": [
+     {
+      "date": "2024-05-16",
+      "from": "CLOSED",
+      "to": "OPEN"
+     },
+     {
+      "date": "2024-05-30",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2024-06-28",
+      "from": "HALF-OPEN",
+      "to": "CLOSED"
+     },
+     {
+      "date": "2024-09-25",
+      "from": "CLOSED",
+      "to": "OPEN"
+     },
+     {
+      "date": "2024-10-14",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2024-12-10",
+      "from": "HALF-OPEN",
+      "to": "CLOSED"
+     }
+    ]
+   }
+  },
+  {
+   "regime": "2025",
+   "sessions": 243,
+   "start_date": "2025-01-02",
+   "end_date": "2025-12-31",
+   "published_sessions": 243,
+   "signal_only": {
+    "zero_signal_share": 0.6337448559670782,
+    "avg_signals": 0.6337448559670782,
+    "published_days_with_no_signal": 154,
+    "avg_exposure": 0.17797102374856208,
+    "avg_positions": 1.0205761316872428,
+    "exposure_paired_excess_bench": -0.18452620737108438,
+    "exposure_paired_excess_taiex": -0.22224473166185355,
+    "exposure_paired_excess": -0.18452620737108438,
+    "net_return": -0.17619338076294733,
+    "max_drawdown": -0.33129059893883284,
+    "trades": 59,
+    "buys": 29,
+    "sells": 30,
+    "max_positions_observed": 5,
+    "market_at_exposure_bench": 0.008332826608137056,
+    "market_at_exposure_taiex": 0.04605135089890622,
+    "start_equity": 1232970.8718685,
+    "end_equity": 1015729.5655717503
+   },
+   "full_pool": {
+    "zero_signal_share": 0.0,
+    "avg_signals": 12.0,
+    "published_days_with_no_signal": 0,
+    "avg_exposure": 0.9024831972007452,
+    "avg_positions": 10.526748971193415,
+    "exposure_paired_excess_bench": 0.4697215069262226,
+    "exposure_paired_excess_taiex": 0.26257173713170623,
+    "exposure_paired_excess": 0.4697215069262226,
+    "net_return": 0.4953431329186866,
+    "max_drawdown": -0.24982710477393322,
+    "trades": 653,
+    "buys": 326,
+    "sells": 327,
+    "max_positions_observed": 12,
+    "market_at_exposure_bench": 0.02562162599246398,
+    "market_at_exposure_taiex": 0.23277139578698036,
+    "start_equity": 1479585.7494027494,
+    "end_equity": 2212488.38993375,
+    "note": "weight=1/12、max_positions=12：母體的 long 名單在每一個發佈日都是 12 檔（見 anomalies/long_list_size_histogram），所以 1/N 等權在此母體裡 N 是常數 12，1/12 就是 1/N，不是近似。與字面 1/N 等權的差異：(1) 引擎以 floor(budget/price) 的整股/零股下單，權重有整股誤差；(2) 手續費從現金支付，第 12 檔在現金不足時可能買不滿；(3) 引擎只在進場時定權重、不做每日再平衡，持有期間權重會漂移，所以是「進場等權」而非「持續等權」。字面規格版本（每檔 equity/6）見 sensitivity/full_pool_weight_1_6：現金上限讓第 7 檔永遠買不滿。"
+   },
+   "kill_switch": {
+    "implemented": true,
+    "scope": "policy",
+    "blocked_days_signal_only": 19,
+    "transitions": [
+     {
+      "date": "2025-09-05",
+      "from": "CLOSED",
+      "to": "OPEN"
+     },
+     {
+      "date": "2025-09-19",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2025-12-18",
+      "from": "HALF-OPEN",
+      "to": "OPEN"
+     }
+    ]
+   }
+  },
+  {
+   "regime": "2026",
+   "sessions": 208,
+   "start_date": "2026-01-02",
+   "end_date": "2026-11-24",
+   "published_sessions": 149,
+   "signal_only": {
+    "zero_signal_share": 0.87248322147651,
+    "avg_signals": 0.348993288590604,
+    "published_days_with_no_signal": 130,
+    "avg_exposure": 0.07199869925955188,
+    "avg_positions": 0.40865384615384615,
+    "exposure_paired_excess_bench": 0.11132040876166593,
+    "exposure_paired_excess_taiex": 0.08717385546871292,
+    "exposure_paired_excess": 0.11132040876166593,
+    "net_return": 0.11432851389398357,
+    "max_drawdown": -0.10619712299485506,
+    "trades": 18,
+    "buys": 10,
+    "sells": 8,
+    "max_positions_observed": 4,
+    "market_at_exposure_bench": 0.00300810513231764,
+    "market_at_exposure_taiex": 0.02715465842527065,
+    "start_equity": 1015729.5655717503,
+    "end_equity": 1131856.41732175
+   },
+   "full_pool": {
+    "zero_signal_share": 0.0,
+    "avg_signals": 12.0,
+    "published_days_with_no_signal": 0,
+    "avg_exposure": 0.8621469487732281,
+    "avg_positions": 9.860576923076923,
+    "exposure_paired_excess_bench": 0.6841012141034755,
+    "exposure_paired_excess_taiex": 0.36842482608978955,
+    "exposure_paired_excess": 0.6841012141034755,
+    "net_return": 0.7007182641533198,
+    "max_drawdown": -0.3541625481533591,
+    "trades": 503,
+    "buys": 249,
+    "sells": 254,
+    "max_positions_observed": 12,
+    "market_at_exposure_bench": 0.016617050049844373,
+    "market_at_exposure_taiex": 0.3322934380635303,
+    "start_equity": 2212488.38993375,
+    "end_equity": 3762819.4139875006,
+    "note": "weight=1/12、max_positions=12：母體的 long 名單在每一個發佈日都是 12 檔（見 anomalies/long_list_size_histogram），所以 1/N 等權在此母體裡 N 是常數 12，1/12 就是 1/N，不是近似。與字面 1/N 等權的差異：(1) 引擎以 floor(budget/price) 的整股/零股下單，權重有整股誤差；(2) 手續費從現金支付，第 12 檔在現金不足時可能買不滿；(3) 引擎只在進場時定權重、不做每日再平衡，持有期間權重會漂移，所以是「進場等權」而非「持續等權」。字面規格版本（每檔 equity/6）見 sensitivity/full_pool_weight_1_6：現金上限讓第 7 檔永遠買不滿。"
+   },
+   "kill_switch": {
+    "implemented": true,
+    "scope": "policy",
+    "blocked_days_signal_only": 21,
+    "transitions": [
+     {
+      "date": "2026-01-05",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2026-04-13",
+      "from": "HALF-OPEN",
+      "to": "OPEN"
+     },
+     {
+      "date": "2026-04-27",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2026-07-30",
+      "from": "HALF-OPEN",
+      "to": "OPEN"
+     },
+     {
+      "date": "2026-08-14",
+      "from": "OPEN",
+      "to": "HALF-OPEN"
+     },
+     {
+      "date": "2026-11-16",
+      "from": "HALF-OPEN",
+      "to": "CLOSED"
+     }
+    ]
+   }
+  }
+ ],
+ "regime_population": {
+  "published_sessions": 1608,
+  "rule_calendar_sessions": 1667,
+  "first": "2020-01-02",
+  "last": "2026-11-24"
+ },
+ "exdiv": {
+  "measured_at": "2026-11-30",
+  "method": "long-pick universe from scripts/_debug/_history_picks; raw return = (Close / previous close that has a price - 1) * 100; ex-dividend sessions from daily_data2_full.is_ex_div",
+  "stop_threshold_pct": -12.0,
+  "long_universe": {
+   "events": 772,
+   "tickers": 112,
+   "raw_return_sum_pct": -1899.1751,
+   "stop_events": 27,
+   "stop_return_sum_pct": -383.7058,
+   "worst_raw_pct": -20.6323,
+   "worst_row": {
+    "ticker": "3034",
+    "date": "2022-07-13",
+    "close": 238.5,
+    "prev_close": 300.5
+   },
+   "stop_rows": [
+    {
+     "ticker": "2357",
+     "date": "2020-06-29",
+     "close": 215.5,
+     "prev_close": 246.5,
+     "raw_pct": -12.5761,
+     "ref_price": 232.5
+    },
+    {
+     "ticker": "3044",
+     "date": "2020-07-08",
+     "close": 123.5,
+     "prev_close": 141.0,
+     "raw_pct": -12.4113,
+     "ref_price": 133.75
+    },
+    {
+     "ticker": "3231",
+     "date": "2020-07-08",
+     "close": 33.45,
+     "prev_close": 38.65,
+     "raw_pct": -13.4541,
+     "ref_price": 36.6
+    },
+    {
+     "ticker": "3706",
+     "date": "2020-07-15",
+     "close": 29.85,
+     "prev_close": 34.2,
+     "raw_pct": -12.7193,
+     "ref_price": 29.64
+    },
+    {
+     "ticker": "2385",
+     "date": "2021-04-12",
+     "close": 92.0,
+     "prev_close": 106.0,
+     "raw_pct": -13.2075,
+     "ref_price": 100.5
+    },
+    {
+     "ticker": "2356",
+     "date": "2021-07-16",
+     "close": 23.85,
+     "prev_close": 27.15,
+     "raw_pct": -12.1547,
+     "ref_price": 25.3
+    },
+    {
+     "ticker": "6213",
+     "date": "2021-07-20",
+     "close": 140.5,
+     "prev_close": 160.0,
+     "raw_pct": -12.1875,
+     "ref_price": 151.73
+    },
+    {
+     "ticker": "2338",
+     "date": "2021-07-28",
+     "close": 95.5,
+     "prev_close": 111.5,
+     "raw_pct": -14.3498,
+     "ref_price": 110.0
+    },
+    {
+     "ticker": "3035",
+     "date": "2021-07-28",
+     "close": 105.0,
+     "prev_close": 121.5,
+     "raw_pct": -13.5802,
+     "ref_price": 120.5
+    },
+    {
+     "ticker": "3702",
+     "date": "2021-08-12",
+     "close": 48.35,
+     "prev_close": 55.1,
+     "raw_pct": -12.2505,
+     "ref_price": 52.0
+    },
+    {
+     "ticker": "2324",
+     "date": "2022-04-25",
+     "close": 22.2,
+     "prev_close": 25.4,
+     "raw_pct": -12.5984,
+     "ref_price": 23.4
+    },
+    {
+     "ticker": "2303",
+     "date": "2022-06-23",
+     "close": 42.0,
+     "prev_close": 49.3,
+     "raw_pct": -14.8073,
+     "ref_price": 46.3
+    },
+    {
+     "ticker": "2454",
+     "date": "2022-06-24",
+     "close": 670.0,
+     "prev_close": 807.0,
+     "raw_pct": -16.9765,
+     "ref_price": 733.99
+    },
+    {
+     "ticker": "5274",
+     "date": "2022-06-29",
+     "close": 2000.0,
+     "prev_close": 2365.0,
+     "raw_pct": -15.4334,
+     "ref_price": 2118.18
+    },
+    {
+     "ticker": "3711",
+     "date": "2022-06-30",
+     "close": 76.4,
+     "prev_close": 91.0,
+     "raw_pct": -16.044,
+     "ref_price": 84.0
+    },
+    {
+     "ticker": "8150",
+     "date": "2022-06-30",
+     "close": 36.95,
+     "prev_close": 44.8,
+     "raw_pct": -17.5223,
+     "ref_price": 40.5
+    },
+    {
+     "ticker": "2353",
+     "date": "2022-07-01",
+     "close": 20.95,
+     "prev_close": 25.3,
+     "raw_pct": -17.1937,
+     "ref_price": 23.02
+    },
+    {
+     "ticker": "2408",
+     "date": "2022-07-01",
+     "close": 48.3,
+     "prev_close": 57.1,
+     "raw_pct": -15.4116,
+     "ref_price": 53.39
+    },
+    {
+     "ticker": "4938",
+     "date": "2022-07-01",
+     "close": 57.1,
+     "prev_close": 66.8,
+     "raw_pct": -14.521,
+     "ref_price": 61.79
+    },
+    {
+     "ticker": "6213",
+     "date": "2022-07-01",
+     "close": 68.4,
+     "prev_close": 80.5,
+     "raw_pct": -15.0311,
+     "ref_price": 75.5
+    },
+    {
+     "ticker": "3006",
+     "date": "2022-07-04",
+     "close": 76.6,
+     "prev_close": 88.8,
+     "raw_pct": -13.7387,
+     "ref_price": 80.8
+    },
+    {
+     "ticker": "3034",
+     "date": "2022-07-13",
+     "close": 238.5,
+     "prev_close": 300.5,
+     "raw_pct": -20.6323,
+     "ref_price": 249.0
+    },
+    {
+     "ticker": "2376",
+     "date": "2022-08-05",
+     "close": 80.6,
+     "prev_close": 92.3,
+     "raw_pct": -12.6761,
+     "ref_price": 80.3
+    },
+    {
+     "ticker": "2352",
+     "date": "2023-07-21",
+     "close": 52.2,
+     "prev_close": 59.7,
+     "raw_pct": -12.5628,
+     "ref_price": 57.7
+    },
+    {
+     "ticker": "3702",
+     "date": "2023-07-26",
+     "close": 49.15,
+     "prev_close": 56.8,
+     "raw_pct": -13.4683,
+     "ref_price": 52.95
+    },
+    {
+     "ticker": "6239",
+     "date": "2023-08-02",
+     "close": 95.4,
+     "prev_close": 110.5,
+     "raw_pct": -13.6652,
+     "ref_price": 103.5
+    },
+    {
+     "ticker": "3017",
+     "date": "2023-08-28",
+     "close": 338.5,
+     "prev_close": 387.0,
+     "raw_pct": -12.5323,
+     "ref_price": 382.0
+    }
+   ]
+  },
+  "live_window": [
+   "2026-08-12",
+   "2026-11-30"
+  ],
+  "live_window_exdiv": {
+   "events": 0,
+   "tickers": 0,
+   "raw_return_sum_pct": 0,
+   "stop_events": 0,
+   "stop_return_sum_pct": 0,
+   "worst_raw_pct": null,
+   "worst_row": null,
+   "stop_rows": []
+  },
+  "account_positions": {
+   "positions": 27,
+   "trades": 97,
+   "events": 0,
+   "stop_events": 0,
+   "stop_return_sum_pct": 0,
+   "raw_return_sum_pct": 0
+  },
+  "adjusted_comparison": {
+   "source": "D059",
+   "measured_at": "2026-11-30",
+   "measured_by": "協調者 session（獨立於本次修復的量測；本頁不重算，只引用）",
+   "method": "同一母體（2020-2026 long-pick）、同一規則、同一交易日，只把價格換成前復權（用 daily_data2_full 的 is_ex_div 與 ref_price 建還原權值序列）",
+   "population": "2020-2026 long-pick 母體",
+   "benchmark": {
+    "label": "同期等權 universe",
+    "return": 1.5178
+   },
+   "rows": [
+    {
+     "rule": "代號順序（S1）",
+     "net_raw": 0.7163,
+     "net_adjusted": 0.8836,
+     "mdd_raw": -0.6954,
+     "mdd_adjusted": -0.672
+    },
+    {
+     "rule": "依螢幕評分（S2）",
+     "net_raw": 3.7786,
+     "net_adjusted": 4.0863,
+     "mdd_raw": -0.6568,
+     "mdd_adjusted": -0.6516
+    },
+    {
+     "rule": "截尾 ±30%／日（依評分）",
+     "net_raw": 4.3471,
+     "net_adjusted": 4.5891,
+     "mdd_raw": -0.628,
+     "mdd_adjusted": -0.6239
+    }
+   ],
+   "reading": "偏誤是真的，但只值 +2.4～+4.5pp／年，MDD 幾乎不動；MDD 仍是 -62%～-67%（門檻 25%），所以「不建議以真錢跟隨」的判定不變。"
+  }
+ },
+ "unresolved_outliers": {
+  "measured_at": "2026-11-30T19:54:51.931975",
+  "market_rows_per_day": {
+   "2021-12-01": 32620,
+   "2026-03-09": 46271
+  },
+  "repaired_status": "APPLIED",
+  "repaired_rows": [
+   {
+    "ticker": "2368",
+    "date": "2022-09-13",
+    "lineage": "daily_data has the row with close NULL and volume 0",
+    "finmind": "FinMind TaiwanStockPrice has no row for 2368 on 2022-09-13",
+    "why_it_matters": "2368 is in the long-pick pool; the fake bar booked a -86.55% loss and fired the -12% stop"
+   }
+  ],
+  "repaired_written": [
+   {
+    "ticker": "2368",
+    "date": "2022-09-13",
+    "kind": "no_price"
+   },
+   {
+    "ticker": "2368",
+    "date": "2022-09-19",
+    "kind": "derived",
+    "change_pct": 13.3848,
+    "is_gap": 1,
+    "was_change_pct": 743.0622,
+    "was_is_gap": 1
+   }
+  ],
+  "remaining_rows": 15,
+  "remaining_status": {
+   "no_row_for_ticker": 14,
+   "has_price": 1
+  },
+  "remaining_detail": {
+   "BuildingMa|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "Cement|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "ComputerPe|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "Electrical|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "Electronic|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "GlassCeram|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "Informatio|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "IronSteel|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "Other|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "PaperPulp|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "Semiconduc|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "ShippingTr|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "Tourism|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "TradingCon|2021-12-01": {
+    "status": "no_row_for_ticker"
+   },
+   "00715L|2026-03-09": {
+    "status": "has_price",
+    "open": 59.4,
+    "high": 69.6,
+    "low": 59.05,
+    "close": 61.95,
+    "volume": 107520300
+   }
+  },
+  "holding_evidence": {
+   "ticker": "2368",
+   "bar_date": "2022-09-13",
+   "picks_total": 280,
+   "nearest_pick_before": "2022-06-28",
+   "nearest_pick_after": "2022-09-26",
+   "a_position_spanned_the_bar": false,
+   "account_trades": []
+  }
+ },
+ "position_count": {
+  "measured_at": "2026-12-01T04:04:16.051218",
+  "source": "scripts/_debug/_n_sweep_canonical.py (production engine)",
+  "engine": "src/ai_ledger.py simulate() with POLICIES[AIV2] and the kill switch OFF (the execution layer, the same convention as the published 32-combination grid): FILL-NEXT-OPEN, stop -12%, commission 0.1425% + 0.3% sell tax, odd lots, 130% maintenance rule, cash accounting, every trading day in the calendar",
+  "price_set": "daily_data2_full as repaired (Close > 0), NOT clipped",
+  "population": {
+   "source": "scripts/_debug/_history_picks (the frozen published picks)",
+   "sessions": 1608,
+   "first": "2020-01-02",
+   "last": "2026-11-24",
+   "mother_tickers": 1490,
+   "long_picks_per_session": [
+    12
+   ],
+   "note": "this is the research population; the published account track on the page runs on the 60 published runs the database still holds (2026-08-12 onwards), so the two are different populations"
+  },
+  "parameterisation": {
+   "grid": "N in {6,12,18,24} x hold_sessions in {20,40} x target deployed exposure in {25%,50%,75%,100%} x entry order in {ticker, score}",
+   "weight_rule": "weight = target_exposure / (slots the rule actually fills), slots measured by a pilot run at weight 1/N",
+   "achieved_exposure": "measured from the equity curve, not assumed"
+  },
+  "trimming_convention": {
+   "trim_5pct_both_mean": "drop the lowest 5% and the highest 5% of the per-trade net returns, then take the mean",
+   "trim_top1_mean": "drop the highest 1% only, then take the mean",
+   "top1_contribution_pct": "share of the total realised P&L that the top 1% of closed trades produced",
+   "t_naive": "t of the mean of all closed trades; trades overlap in time, so the true t is smaller"
+  },
+  "long_list_per_session": 12,
+  "long_list_sessions": 1608,
+  "mdd_bars": {
+   "AIV1": 0.25,
+   "AIV2": 0.4
+  },
+  "savings_rate": 0.017,
+  "grid_rows": [
+   {
+    "key": "score_N12_H20_E025",
+    "order": "score",
+    "n": 12,
+    "hold_sessions": 20,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.2619610954403722,
+    "avg_positions": 10.71745650869826,
+    "net": 0.5796432736874986,
+    "cagr": 0.07155908070834638,
+    "mdd": -0.2261770155866304,
+    "excess_paired_taiex": 0.16679707619441264,
+    "round_trips_per_year": 361.4469106178764,
+    "cost_per_avg_equity_year": 0.04960448339940647,
+    "closed_trades": 2391,
+    "mean_trade": 0.00853169803519436,
+    "median_trade": -0.011514476322025666,
+    "trimmed_trade_mean": -0.003515122417803563,
+    "trimmed_top1_mean": 0.000801569673610561,
+    "top1_contribution_pct": 97.26839058066463,
+    "t_naive": 3.0584244220415475,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1778,
+     "hold_cap": 393,
+     "stop_loss": 214
+    },
+    "gates": {
+     "mdd_inside_25": true,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N12_H20_E050",
+    "order": "score",
+    "n": 12,
+    "hold_sessions": 20,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.5246599612154712,
+    "avg_positions": 10.71745650869826,
+    "net": 1.2836616817860014,
+    "cagr": 0.13295922504784086,
+    "mdd": -0.40871889833006714,
+    "excess_paired_taiex": 0.330001336031021,
+    "round_trips_per_year": 361.4469106178764,
+    "cost_per_avg_equity_year": 0.09901929227308676,
+    "closed_trades": 2391,
+    "mean_trade": 0.008532081493085852,
+    "median_trade": -0.01151447632202574,
+    "trimmed_trade_mean": -0.0035151224178035607,
+    "trimmed_top1_mean": 0.0008019568559663707,
+    "top1_contribution_pct": 109.2810696511239,
+    "t_naive": 3.058617868532363,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1778,
+     "hold_cap": 393,
+     "stop_loss": 214
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N12_H20_E075",
+    "order": "score",
+    "n": 12,
+    "hold_sessions": 20,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.785195137273213,
+    "avg_positions": 10.71745650869826,
+    "net": 2.038788461898,
+    "cagr": 0.18295906588992583,
+    "mdd": -0.5531260441695605,
+    "excess_paired_taiex": 0.4039255486567144,
+    "round_trips_per_year": 361.4469106178764,
+    "cost_per_avg_equity_year": 0.1477951300553485,
+    "closed_trades": 2391,
+    "mean_trade": 0.008532185593265055,
+    "median_trade": -0.011514476322025657,
+    "trimmed_trade_mean": -0.0035151224178035624,
+    "trimmed_top1_mean": 0.0008020619672537328,
+    "top1_contribution_pct": 127.41612659971166,
+    "t_naive": 3.0586709816910633,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1778,
+     "hold_cap": 393,
+     "stop_loss": 214
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N12_H20_E100",
+    "order": "score",
+    "n": 12,
+    "hold_sessions": 20,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.9467292294041402,
+    "avg_positions": 9.711457708458308,
+    "net": 3.570648722278497,
+    "cagr": 0.25825509139088165,
+    "mdd": -0.6178606080524138,
+    "excess_paired_taiex": 1.434170085225904,
+    "round_trips_per_year": 311.4097180563887,
+    "cost_per_avg_equity_year": 0.16821321967656666,
+    "closed_trades": 2060,
+    "mean_trade": 0.010523831055494346,
+    "median_trade": -0.011571694772988896,
+    "trimmed_trade_mean": -0.002233008523721979,
+    "trimmed_top1_mean": 0.0024748275051019275,
+    "top1_contribution_pct": 122.401055390153,
+    "t_naive": 3.3699031875285557,
+    "exits": {
+     "danger_maintenance": 5,
+     "dropped_out": 1506,
+     "hold_cap": 365,
+     "stop_loss": 184
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N12_H40_E025",
+    "order": "score",
+    "n": 12,
+    "hold_sessions": 40,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.27642477956330935,
+    "avg_positions": 10.961607678464308,
+    "net": 0.8259214473259986,
+    "cagr": 0.09528763884623759,
+    "mdd": -0.24459146691087352,
+    "excess_paired_taiex": 0.38679450233635104,
+    "round_trips_per_year": 314.43311337732456,
+    "cost_per_avg_equity_year": 0.043147763167399,
+    "closed_trades": 2080,
+    "mean_trade": 0.013342761968593702,
+    "median_trade": -0.014962394184617237,
+    "trimmed_trade_mean": -0.008000411352262001,
+    "trimmed_top1_mean": 0.0007646546918898464,
+    "top1_contribution_pct": 104.81921439253559,
+    "t_naive": 3.300588050524578,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1745,
+     "hold_cap": 143,
+     "stop_loss": 186
+    },
+    "gates": {
+     "mdd_inside_25": true,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N12_H40_E050",
+    "order": "score",
+    "n": 12,
+    "hold_sessions": 40,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.5505096141851932,
+    "avg_positions": 10.961607678464308,
+    "net": 1.937079351745247,
+    "cagr": 0.17688683272686423,
+    "mdd": -0.43330339783975247,
+    "excess_paired_taiex": 0.922567166148939,
+    "round_trips_per_year": 314.43311337732456,
+    "cost_per_avg_equity_year": 0.0860307138771696,
+    "closed_trades": 2080,
+    "mean_trade": 0.013343140991546418,
+    "median_trade": -0.014962394184617131,
+    "trimmed_trade_mean": -0.008000411352262003,
+    "trimmed_top1_mean": 0.0007650373946770549,
+    "top1_contribution_pct": 121.71366953101148,
+    "t_naive": 3.300715602961841,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1745,
+     "hold_cap": 143,
+     "stop_loss": 186
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N12_H40_E075",
+    "order": "score",
+    "n": 12,
+    "hold_sessions": 40,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.8201422935546805,
+    "avg_positions": 10.961607678464308,
+    "net": 3.20077986085325,
+    "cagr": 0.24230615993379478,
+    "mdd": -0.5783410800716735,
+    "excess_paired_taiex": 1.4626889873528772,
+    "round_trips_per_year": 314.43311337732456,
+    "cost_per_avg_equity_year": 0.12829536132962044,
+    "closed_trades": 2080,
+    "mean_trade": 0.013343242874071615,
+    "median_trade": -0.014962394184617258,
+    "trimmed_trade_mean": -0.008000411352262001,
+    "trimmed_top1_mean": 0.0007651402663529819,
+    "top1_contribution_pct": 144.1474964028264,
+    "t_naive": 3.3007499268505396,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1745,
+     "hold_cap": 143,
+     "stop_loss": 186
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N12_H40_E100",
+    "order": "score",
+    "n": 12,
+    "hold_sessions": 40,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.9496909787167216,
+    "avg_positions": 9.561487702459509,
+    "net": 5.059698578377498,
+    "cagr": 0.3130550609428149,
+    "mdd": -0.6054765766464452,
+    "excess_paired_taiex": 2.9134342866006713,
+    "round_trips_per_year": 257.2909418116377,
+    "cost_per_avg_equity_year": 0.13854773979290613,
+    "closed_trades": 1702,
+    "mean_trade": 0.015970979845885847,
+    "median_trade": -0.015231600754049479,
+    "trimmed_trade_mean": -0.006626887460470818,
+    "trimmed_top1_mean": 0.002507777662888961,
+    "top1_contribution_pct": 134.31418996712338,
+    "t_naive": 3.3991323246631318,
+    "exits": {
+     "danger_maintenance": 5,
+     "dropped_out": 1390,
+     "hold_cap": 133,
+     "stop_loss": 174
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N18_H20_E025",
+    "order": "score",
+    "n": 18,
+    "hold_sessions": 20,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.25893409514473187,
+    "avg_positions": 11.107378524295141,
+    "net": 0.5260051717099969,
+    "cagr": 0.06597769743440085,
+    "mdd": -0.22186961047281673,
+    "excess_paired_taiex": 0.11861021079816259,
+    "round_trips_per_year": 392.58788242351534,
+    "cost_per_avg_equity_year": 0.051361489783160276,
+    "closed_trades": 2597,
+    "mean_trade": 0.007669654096287458,
+    "median_trade": -0.011284148191017581,
+    "trimmed_trade_mean": -0.003995954733042706,
+    "trimmed_top1_mean": 0.0002586241890109142,
+    "top1_contribution_pct": 104.50418002630629,
+    "t_naive": 2.949714059400034,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1978,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "gates": {
+     "mdd_inside_25": true,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N18_H20_E050",
+    "order": "score",
+    "n": 18,
+    "hold_sessions": 20,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.5190768430949713,
+    "avg_positions": 11.107378524295141,
+    "net": 1.1482790625382484,
+    "cagr": 0.12254063949910776,
+    "mdd": -0.40204358350730673,
+    "excess_paired_taiex": 0.207574169113232,
+    "round_trips_per_year": 392.58788242351534,
+    "cost_per_avg_equity_year": 0.10264326849273424,
+    "closed_trades": 2597,
+    "mean_trade": 0.0076700371743895,
+    "median_trade": -0.011284148191017532,
+    "trimmed_trade_mean": -0.003995954733042708,
+    "trimmed_top1_mean": 0.00025901099065593863,
+    "top1_contribution_pct": 118.27544292352405,
+    "t_naive": 2.9499175451891326,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1978,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N18_H20_E075",
+    "order": "score",
+    "n": 18,
+    "hold_sessions": 20,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.7770681702842703,
+    "avg_positions": 11.10617876424715,
+    "net": 1.800351254073251,
+    "cagr": 0.16843621817918497,
+    "mdd": -0.5454664049517814,
+    "excess_paired_taiex": 0.1890809514032501,
+    "round_trips_per_year": 392.28554289142176,
+    "cost_per_avg_equity_year": 0.1531293246445852,
+    "closed_trades": 2595,
+    "mean_trade": 0.00769999872346917,
+    "median_trade": -0.01128414819101763,
+    "trimmed_trade_mean": -0.003972777198857953,
+    "trimmed_top1_mean": 0.0002834966589416505,
+    "top1_contribution_pct": 137.4545747118383,
+    "t_naive": 2.9593456216233323,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1976,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N18_H20_E100",
+    "order": "score",
+    "n": 18,
+    "hold_sessions": 20,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.9268432090617448,
+    "avg_positions": 9.95380923815237,
+    "net": 3.303792258474499,
+    "cagr": 0.24686419164885032,
+    "mdd": -0.6207332907948435,
+    "excess_paired_taiex": 1.232463511414942,
+    "round_trips_per_year": 326.07318536292746,
+    "cost_per_avg_equity_year": 0.16906165334840528,
+    "closed_trades": 2157,
+    "mean_trade": 0.010098358365330797,
+    "median_trade": -0.011289118485610124,
+    "trimmed_trade_mean": -0.0023790399738898706,
+    "trimmed_top1_mean": 0.0022643622786975752,
+    "top1_contribution_pct": 121.57845955397875,
+    "t_naive": 3.38870531191397,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1590,
+     "hold_cap": 375,
+     "stop_loss": 186
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N18_H40_E025",
+    "order": "score",
+    "n": 18,
+    "hold_sessions": 40,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.2678983696699413,
+    "avg_positions": 11.456508698260349,
+    "net": 0.7454429862917462,
+    "cagr": 0.08784951675484454,
+    "mdd": -0.23671171003005276,
+    "excess_paired_taiex": 0.32185548371440476,
+    "round_trips_per_year": 354.1907618476305,
+    "cost_per_avg_equity_year": 0.04506755220247769,
+    "closed_trades": 2343,
+    "mean_trade": 0.011856733439421105,
+    "median_trade": -0.013373178069735448,
+    "trimmed_trade_mean": -0.007655434951782126,
+    "trimmed_top1_mean": -0.00041043601732162533,
+    "top1_contribution_pct": 114.57405689213883,
+    "t_naive": 3.2861448643221887,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 2005,
+     "hold_cap": 143,
+     "stop_loss": 189
+    },
+    "gates": {
+     "mdd_inside_25": true,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N18_H40_E050",
+    "order": "score",
+    "n": 18,
+    "hold_sessions": 40,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.5346296898679345,
+    "avg_positions": 11.456508698260349,
+    "net": 1.748889186493252,
+    "cagr": 0.16516463948783944,
+    "mdd": -0.42171581758418375,
+    "excess_paired_taiex": 0.7719290614516776,
+    "round_trips_per_year": 354.1907618476305,
+    "cost_per_avg_equity_year": 0.08982718968211678,
+    "closed_trades": 2343,
+    "mean_trade": 0.011857133267299601,
+    "median_trade": -0.013373178069735476,
+    "trimmed_trade_mean": -0.00765543495178213,
+    "trimmed_top1_mean": -0.000410032225632265,
+    "top1_contribution_pct": 127.64356430493955,
+    "t_naive": 3.286293616276964,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 2005,
+     "hold_cap": 143,
+     "stop_loss": 189
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N18_H40_E075",
+    "order": "score",
+    "n": 18,
+    "hold_sessions": 40,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.7971030521937347,
+    "avg_positions": 11.455308938212358,
+    "net": 2.877614324036751,
+    "cagr": 0.22736341718114872,
+    "mdd": -0.5647865555850032,
+    "excess_paired_taiex": 1.2079017858861945,
+    "round_trips_per_year": 353.5860827834433,
+    "cost_per_avg_equity_year": 0.1335638813811704,
+    "closed_trades": 2339,
+    "mean_trade": 0.011886819010153243,
+    "median_trade": -0.013430670454907,
+    "trimmed_trade_mean": -0.007585208872495199,
+    "trimmed_top1_mean": -0.0004012384905014626,
+    "top1_contribution_pct": 148.2223064599743,
+    "t_naive": 3.2888895317628473,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 2001,
+     "hold_cap": 143,
+     "stop_loss": 189
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N18_H40_E100",
+    "order": "score",
+    "n": 18,
+    "hold_sessions": 40,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.9408826119103187,
+    "avg_positions": 10.185362927414516,
+    "net": 4.647547770764999,
+    "cagr": 0.2991475755200388,
+    "mdd": -0.6004823875909335,
+    "excess_paired_taiex": 2.5303236141818313,
+    "round_trips_per_year": 279.5128974205159,
+    "cost_per_avg_equity_year": 0.14057875330679132,
+    "closed_trades": 1849,
+    "mean_trade": 0.015139676556149735,
+    "median_trade": -0.01396388414483224,
+    "trimmed_trade_mean": -0.0068883329489013885,
+    "trimmed_top1_mean": 0.0022463966869955125,
+    "top1_contribution_pct": 142.39669633486523,
+    "t_naive": 3.430609367143729,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1522,
+     "hold_cap": 139,
+     "stop_loss": 182
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N24_H20_E025",
+    "order": "score",
+    "n": 24,
+    "hold_sessions": 20,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.25893409514473187,
+    "avg_positions": 11.107378524295141,
+    "net": 0.5260051717099969,
+    "cagr": 0.06597769743440085,
+    "mdd": -0.22186961047281673,
+    "excess_paired_taiex": 0.11861021079816259,
+    "round_trips_per_year": 392.58788242351534,
+    "cost_per_avg_equity_year": 0.051361489783160276,
+    "closed_trades": 2597,
+    "mean_trade": 0.007669654096287458,
+    "median_trade": -0.011284148191017581,
+    "trimmed_trade_mean": -0.003995954733042706,
+    "trimmed_top1_mean": 0.0002586241890109142,
+    "top1_contribution_pct": 104.50418002630629,
+    "t_naive": 2.949714059400034,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1978,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "gates": {
+     "mdd_inside_25": true,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N24_H20_E050",
+    "order": "score",
+    "n": 24,
+    "hold_sessions": 20,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.5190768430949713,
+    "avg_positions": 11.107378524295141,
+    "net": 1.1482790625382484,
+    "cagr": 0.12254063949910776,
+    "mdd": -0.40204358350730673,
+    "excess_paired_taiex": 0.207574169113232,
+    "round_trips_per_year": 392.58788242351534,
+    "cost_per_avg_equity_year": 0.10264326849273424,
+    "closed_trades": 2597,
+    "mean_trade": 0.0076700371743895,
+    "median_trade": -0.011284148191017532,
+    "trimmed_trade_mean": -0.003995954733042708,
+    "trimmed_top1_mean": 0.00025901099065593863,
+    "top1_contribution_pct": 118.27544292352405,
+    "t_naive": 2.9499175451891326,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1978,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N24_H20_E075",
+    "order": "score",
+    "n": 24,
+    "hold_sessions": 20,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.7770681702842703,
+    "avg_positions": 11.10617876424715,
+    "net": 1.800351254073251,
+    "cagr": 0.16843621817918497,
+    "mdd": -0.5454664049517814,
+    "excess_paired_taiex": 0.1890809514032501,
+    "round_trips_per_year": 392.28554289142176,
+    "cost_per_avg_equity_year": 0.1531293246445852,
+    "closed_trades": 2595,
+    "mean_trade": 0.00769999872346917,
+    "median_trade": -0.01128414819101763,
+    "trimmed_trade_mean": -0.003972777198857953,
+    "trimmed_top1_mean": 0.0002834966589416505,
+    "top1_contribution_pct": 137.4545747118383,
+    "t_naive": 2.9593456216233323,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1976,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N24_H20_E100",
+    "order": "score",
+    "n": 24,
+    "hold_sessions": 20,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.9268432090617448,
+    "avg_positions": 9.95380923815237,
+    "net": 3.303792258474499,
+    "cagr": 0.24686419164885032,
+    "mdd": -0.6207332907948435,
+    "excess_paired_taiex": 1.232463511414942,
+    "round_trips_per_year": 326.07318536292746,
+    "cost_per_avg_equity_year": 0.16906165334840528,
+    "closed_trades": 2157,
+    "mean_trade": 0.010098358365330797,
+    "median_trade": -0.011289118485610124,
+    "trimmed_trade_mean": -0.0023790399738898706,
+    "trimmed_top1_mean": 0.0022643622786975752,
+    "top1_contribution_pct": 121.57845955397875,
+    "t_naive": 3.38870531191397,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1590,
+     "hold_cap": 375,
+     "stop_loss": 186
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N24_H40_E025",
+    "order": "score",
+    "n": 24,
+    "hold_sessions": 40,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.2678983696699413,
+    "avg_positions": 11.456508698260349,
+    "net": 0.7454429862917462,
+    "cagr": 0.08784951675484454,
+    "mdd": -0.23671171003005276,
+    "excess_paired_taiex": 0.32185548371440476,
+    "round_trips_per_year": 354.1907618476305,
+    "cost_per_avg_equity_year": 0.04506755220247769,
+    "closed_trades": 2343,
+    "mean_trade": 0.011856733439421105,
+    "median_trade": -0.013373178069735448,
+    "trimmed_trade_mean": -0.007655434951782126,
+    "trimmed_top1_mean": -0.00041043601732162533,
+    "top1_contribution_pct": 114.57405689213883,
+    "t_naive": 3.2861448643221887,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 2005,
+     "hold_cap": 143,
+     "stop_loss": 189
+    },
+    "gates": {
+     "mdd_inside_25": true,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N24_H40_E050",
+    "order": "score",
+    "n": 24,
+    "hold_sessions": 40,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.5346296898679345,
+    "avg_positions": 11.456508698260349,
+    "net": 1.748889186493252,
+    "cagr": 0.16516463948783944,
+    "mdd": -0.42171581758418375,
+    "excess_paired_taiex": 0.7719290614516776,
+    "round_trips_per_year": 354.1907618476305,
+    "cost_per_avg_equity_year": 0.08982718968211678,
+    "closed_trades": 2343,
+    "mean_trade": 0.011857133267299601,
+    "median_trade": -0.013373178069735476,
+    "trimmed_trade_mean": -0.00765543495178213,
+    "trimmed_top1_mean": -0.000410032225632265,
+    "top1_contribution_pct": 127.64356430493955,
+    "t_naive": 3.286293616276964,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 2005,
+     "hold_cap": 143,
+     "stop_loss": 189
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N24_H40_E075",
+    "order": "score",
+    "n": 24,
+    "hold_sessions": 40,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.7971030521937347,
+    "avg_positions": 11.455308938212358,
+    "net": 2.877614324036751,
+    "cagr": 0.22736341718114872,
+    "mdd": -0.5647865555850032,
+    "excess_paired_taiex": 1.2079017858861945,
+    "round_trips_per_year": 353.5860827834433,
+    "cost_per_avg_equity_year": 0.1335638813811704,
+    "closed_trades": 2339,
+    "mean_trade": 0.011886819010153243,
+    "median_trade": -0.013430670454907,
+    "trimmed_trade_mean": -0.007585208872495199,
+    "trimmed_top1_mean": -0.0004012384905014626,
+    "top1_contribution_pct": 148.2223064599743,
+    "t_naive": 3.2888895317628473,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 2001,
+     "hold_cap": 143,
+     "stop_loss": 189
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N24_H40_E100",
+    "order": "score",
+    "n": 24,
+    "hold_sessions": 40,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.9408826119103187,
+    "avg_positions": 10.185362927414516,
+    "net": 4.647547770764999,
+    "cagr": 0.2991475755200388,
+    "mdd": -0.6004823875909335,
+    "excess_paired_taiex": 2.5303236141818313,
+    "round_trips_per_year": 279.5128974205159,
+    "cost_per_avg_equity_year": 0.14057875330679132,
+    "closed_trades": 1849,
+    "mean_trade": 0.015139676556149735,
+    "median_trade": -0.01396388414483224,
+    "trimmed_trade_mean": -0.0068883329489013885,
+    "trimmed_top1_mean": 0.0022463966869955125,
+    "top1_contribution_pct": 142.39669633486523,
+    "t_naive": 3.430609367143729,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1522,
+     "hold_cap": 139,
+     "stop_loss": 182
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N6_H20_E025",
+    "order": "score",
+    "n": 6,
+    "hold_sessions": 20,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.2866009936037176,
+    "avg_positions": 5.509898020395921,
+    "net": 0.7277490137594975,
+    "cagr": 0.08617523072911903,
+    "mdd": -0.31371627855535,
+    "excess_paired_taiex": 0.26989892075502353,
+    "round_trips_per_year": 151.01859628074385,
+    "cost_per_avg_equity_year": 0.044434177443556856,
+    "closed_trades": 999,
+    "mean_trade": 0.01196831768666282,
+    "median_trade": -0.014426807947207089,
+    "trimmed_trade_mean": -0.0038717394711493677,
+    "trimmed_top1_mean": 0.0037876513555115247,
+    "top1_contribution_pct": 74.75806336785782,
+    "t_naive": 2.380221133770509,
+    "exits": {
+     "danger_maintenance": 2,
+     "dropped_out": 644,
+     "hold_cap": 230,
+     "stop_loss": 123
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N6_H20_E050",
+    "order": "score",
+    "n": 6,
+    "hold_sessions": 20,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.5699317876766036,
+    "avg_positions": 5.509898020395921,
+    "net": 1.6151325474467502,
+    "cagr": 0.15641156379524457,
+    "mdd": -0.5405320124712961,
+    "excess_paired_taiex": 0.5539519850223393,
+    "round_trips_per_year": 151.01859628074385,
+    "cost_per_avg_equity_year": 0.08890482355650955,
+    "closed_trades": 999,
+    "mean_trade": 0.011968485491687228,
+    "median_trade": -0.01442680794720714,
+    "trimmed_trade_mean": -0.003871739471149363,
+    "trimmed_top1_mean": 0.0037878206860361566,
+    "top1_contribution_pct": 90.84018510697825,
+    "t_naive": 2.380269238802075,
+    "exits": {
+     "danger_maintenance": 2,
+     "dropped_out": 644,
+     "hold_cap": 230,
+     "stop_loss": 123
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N6_H20_E075",
+    "order": "score",
+    "n": 6,
+    "hold_sessions": 20,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.8489214019546879,
+    "avg_positions": 5.500899820035992,
+    "net": 1.3618066931884965,
+    "cagr": 0.13873655133084806,
+    "mdd": -0.7281251929997443,
+    "excess_paired_taiex": -0.46347083580370096,
+    "round_trips_per_year": 151.16976604679064,
+    "cost_per_avg_equity_year": 0.13394272009111471,
+    "closed_trades": 1000,
+    "mean_trade": 0.009311015907179036,
+    "median_trade": -0.015909101682001967,
+    "trimmed_trade_mean": -0.005861111609014399,
+    "trimmed_top1_mean": 0.0006102309717855605,
+    "top1_contribution_pct": 197.2119541398538,
+    "t_naive": 1.8332778001533303,
+    "exits": {
+     "danger_maintenance": 2,
+     "dropped_out": 645,
+     "hold_cap": 228,
+     "stop_loss": 125
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N6_H20_E100",
+    "order": "score",
+    "n": 6,
+    "hold_sessions": 20,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.8674718623402258,
+    "avg_positions": 4.225554889022195,
+    "net": 1.5459419291452496,
+    "cagr": 0.15173356006925287,
+    "mdd": -0.6918191205023542,
+    "excess_paired_taiex": -0.33658434089565636,
+    "round_trips_per_year": 112.01679664067187,
+    "cost_per_avg_equity_year": 0.13048433378174867,
+    "closed_trades": 741,
+    "mean_trade": 0.01200680009485577,
+    "median_trade": -0.01577222491246312,
+    "trimmed_trade_mean": -0.0043713313884206975,
+    "trimmed_top1_mean": 0.003259377320593894,
+    "top1_contribution_pct": 143.38018199732943,
+    "t_naive": 1.9128793826120893,
+    "exits": {
+     "danger_maintenance": 2,
+     "dropped_out": 467,
+     "hold_cap": 168,
+     "stop_loss": 104
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N6_H40_E025",
+    "order": "score",
+    "n": 6,
+    "hold_sessions": 40,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.3041024186525806,
+    "avg_positions": 5.58248350329934,
+    "net": 1.676493453802503,
+    "cagr": 0.16047310630405454,
+    "mdd": -0.3252684828684955,
+    "excess_paired_taiex": 1.1859889061874453,
+    "round_trips_per_year": 123.05218956208759,
+    "cost_per_avg_equity_year": 0.03671575658877517,
+    "closed_trades": 814,
+    "mean_trade": 0.027688501114266996,
+    "median_trade": -0.017334835431764152,
+    "trimmed_trade_mean": -0.0066528571163029845,
+    "trimmed_top1_mean": 0.010539942793787498,
+    "top1_contribution_pct": 66.39001042335757,
+    "t_naive": 3.139977382957785,
+    "exits": {
+     "danger_maintenance": 1,
+     "dropped_out": 622,
+     "hold_cap": 79,
+     "stop_loss": 112
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N6_H40_E050",
+    "order": "score",
+    "n": 6,
+    "hold_sessions": 40,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.5973497561630603,
+    "avg_positions": 5.58248350329934,
+    "net": 4.444856926805999,
+    "cagr": 0.2919892580891812,
+    "mdd": -0.5552003129827641,
+    "excess_paired_taiex": 3.316396697319434,
+    "round_trips_per_year": 123.05218956208759,
+    "cost_per_avg_equity_year": 0.07343001462606702,
+    "closed_trades": 814,
+    "mean_trade": 0.027688594536990078,
+    "median_trade": -0.01733483543176416,
+    "trimmed_trade_mean": -0.006652857116302989,
+    "trimmed_top1_mean": 0.010540037143783269,
+    "top1_contribution_pct": 82.54510085184863,
+    "t_naive": 3.139992246807197,
+    "exits": {
+     "danger_maintenance": 1,
+     "dropped_out": 622,
+     "hold_cap": 79,
+     "stop_loss": 112
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N6_H40_E075",
+    "order": "score",
+    "n": 6,
+    "hold_sessions": 40,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.874344291349294,
+    "avg_positions": 5.542291541691662,
+    "net": 6.710588794876987,
+    "cagr": 0.3617607623956258,
+    "mdd": -0.7353675452518162,
+    "excess_paired_taiex": 4.80664365309952,
+    "round_trips_per_year": 119.12177564487104,
+    "cost_per_avg_equity_year": 0.10749007682410916,
+    "closed_trades": 788,
+    "mean_trade": 0.02730491316194899,
+    "median_trade": -0.017719313896455063,
+    "trimmed_trade_mean": -0.006742340125741407,
+    "trimmed_top1_mean": 0.011282683652542851,
+    "top1_contribution_pct": 105.86061155931756,
+    "t_naive": 2.990848380440822,
+    "exits": {
+     "danger_maintenance": 1,
+     "dropped_out": 596,
+     "hold_cap": 80,
+     "stop_loss": 111
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "score_N6_H40_E100",
+    "order": "score",
+    "n": 6,
+    "hold_sessions": 40,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.8617436229196237,
+    "avg_positions": 4.0959808038392325,
+    "net": 8.874568678074501,
+    "cagr": 0.4136473185938816,
+    "mdd": -0.6919807895776675,
+    "excess_paired_taiex": 7.009808495934328,
+    "round_trips_per_year": 84.65506898620276,
+    "cost_per_avg_equity_year": 0.10010235212513754,
+    "closed_trades": 560,
+    "mean_trade": 0.03214704519173517,
+    "median_trade": -0.01993210855633054,
+    "trimmed_trade_mean": -0.005409136911849028,
+    "trimmed_top1_mean": 0.01543637085598106,
+    "top1_contribution_pct": 93.27350664758579,
+    "t_naive": 2.8141808795953427,
+    "exits": {
+     "danger_maintenance": 2,
+     "dropped_out": 406,
+     "hold_cap": 59,
+     "stop_loss": 93
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N12_H20_E025",
+    "order": "ticker",
+    "n": 12,
+    "hold_sessions": 20,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.26152204135995516,
+    "avg_positions": 10.714457108578284,
+    "net": 0.5617057472270024,
+    "cagr": 0.0697107175312277,
+    "mdd": -0.2258982780233152,
+    "excess_paired_taiex": 0.14965127497549968,
+    "round_trips_per_year": 360.84223155368926,
+    "cost_per_avg_equity_year": 0.04945765113043837,
+    "closed_trades": 2387,
+    "mean_trade": 0.008330024437024996,
+    "median_trade": -0.011364777414406734,
+    "trimmed_trade_mean": -0.003445395043071511,
+    "trimmed_top1_mean": 0.0008207417715419751,
+    "top1_contribution_pct": 97.26027873876882,
+    "t_naive": 3.008841921477614,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1776,
+     "hold_cap": 393,
+     "stop_loss": 212
+    },
+    "gates": {
+     "mdd_inside_25": true,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N12_H20_E050",
+    "order": "ticker",
+    "n": 12,
+    "hold_sessions": 20,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.5237724563122533,
+    "avg_positions": 10.714457108578284,
+    "net": 1.230178475305495,
+    "cagr": 0.12890765731137566,
+    "mdd": -0.4070963368577807,
+    "excess_paired_taiex": 0.2785819931010538,
+    "round_trips_per_year": 360.84223155368926,
+    "cost_per_avg_equity_year": 0.098780901032729,
+    "closed_trades": 2387,
+    "mean_trade": 0.00833040420560297,
+    "median_trade": -0.011364777414406597,
+    "trimmed_trade_mean": -0.0034453950430715133,
+    "trimmed_top1_mean": 0.0008211252349919017,
+    "top1_contribution_pct": 110.58667228087617,
+    "t_naive": 3.009034670791301,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1776,
+     "hold_cap": 393,
+     "stop_loss": 212
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N12_H20_E075",
+    "order": "ticker",
+    "n": 12,
+    "hold_sessions": 20,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.7837177612350364,
+    "avg_positions": 10.714457108578284,
+    "net": 1.9391803383710013,
+    "cagr": 0.17701405859993824,
+    "mdd": -0.5516832014695903,
+    "excess_paired_taiex": 0.3086178049171173,
+    "round_trips_per_year": 360.84223155368926,
+    "cost_per_avg_equity_year": 0.14746252222232942,
+    "closed_trades": 2387,
+    "mean_trade": 0.008330503588002162,
+    "median_trade": -0.011364777414406559,
+    "trimmed_trade_mean": -0.0034453950430715125,
+    "trimmed_top1_mean": 0.0008212255843095273,
+    "top1_contribution_pct": 129.67309764068312,
+    "t_naive": 3.009085671057623,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1776,
+     "hold_cap": 393,
+     "stop_loss": 212
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N12_H20_E100",
+    "order": "ticker",
+    "n": 12,
+    "hold_sessions": 20,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.949853063928024,
+    "avg_positions": 9.769646070785843,
+    "net": 4.32076131759425,
+    "cagr": 0.28749421429532074,
+    "mdd": -0.6455189088512389,
+    "excess_paired_taiex": 2.173960876520799,
+    "round_trips_per_year": 317.00299940012,
+    "cost_per_avg_equity_year": 0.16952865663319963,
+    "closed_trades": 2097,
+    "mean_trade": 0.010865878669038468,
+    "median_trade": -0.01134947796343117,
+    "trimmed_trade_mean": -0.0015968876889405732,
+    "trimmed_top1_mean": 0.003530025160610997,
+    "top1_contribution_pct": 107.9503520549181,
+    "t_naive": 3.7236615055776454,
+    "exits": {
+     "danger_maintenance": 5,
+     "dropped_out": 1559,
+     "hold_cap": 357,
+     "stop_loss": 176
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N12_H40_E025",
+    "order": "ticker",
+    "n": 12,
+    "hold_sessions": 40,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.27635073597406024,
+    "avg_positions": 10.961607678464308,
+    "net": 0.8389477548012525,
+    "cagr": 0.0964653022291515,
+    "mdd": -0.24323813048964527,
+    "excess_paired_taiex": 0.3999563353248321,
+    "round_trips_per_year": 315.1889622075585,
+    "cost_per_avg_equity_year": 0.04324376077192736,
+    "closed_trades": 2085,
+    "mean_trade": 0.013463400489837164,
+    "median_trade": -0.014906949086912822,
+    "trimmed_trade_mean": -0.007873749281073617,
+    "trimmed_top1_mean": 0.0009169170905223601,
+    "top1_contribution_pct": 103.46512816217945,
+    "t_naive": 3.3402211112273945,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1751,
+     "hold_cap": 143,
+     "stop_loss": 185
+    },
+    "gates": {
+     "mdd_inside_25": true,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N12_H40_E050",
+    "order": "ticker",
+    "n": 12,
+    "hold_sessions": 40,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.5502699705556445,
+    "avg_positions": 10.961607678464308,
+    "net": 1.9763446470525046,
+    "cagr": 0.17925189120522056,
+    "mdd": -0.4311653404385579,
+    "excess_paired_taiex": 0.9624031908577648,
+    "round_trips_per_year": 315.1889622075585,
+    "cost_per_avg_equity_year": 0.0862044725841653,
+    "closed_trades": 2085,
+    "mean_trade": 0.013463780732182405,
+    "median_trade": -0.01490694908691268,
+    "trimmed_trade_mean": -0.007873749281073617,
+    "trimmed_top1_mean": 0.0009173010156021791,
+    "top1_contribution_pct": 119.87125088242698,
+    "t_naive": 3.3403498762211927,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1751,
+     "hold_cap": 143,
+     "stop_loss": 185
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N12_H40_E075",
+    "order": "ticker",
+    "n": 12,
+    "hold_sessions": 40,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.819870276083784,
+    "avg_positions": 10.961607678464308,
+    "net": 3.299665907430252,
+    "cagr": 0.24668340108626596,
+    "mdd": -0.5757004809905323,
+    "excess_paired_taiex": 1.5623897009028198,
+    "round_trips_per_year": 315.1889622075585,
+    "cost_per_avg_equity_year": 0.12848568420151166,
+    "closed_trades": 2085,
+    "mean_trade": 0.013463880822822686,
+    "median_trade": -0.014906949086912872,
+    "trimmed_trade_mean": -0.007873749281073615,
+    "trimmed_top1_mean": 0.0009174020756433331,
+    "top1_contribution_pct": 141.09277137406872,
+    "t_naive": 3.3403838170015923,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1751,
+     "hold_cap": 143,
+     "stop_loss": 185
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N12_H40_E100",
+    "order": "ticker",
+    "n": 12,
+    "hold_sessions": 40,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.9525981909399098,
+    "avg_positions": 9.617876424715057,
+    "net": 5.033299000148749,
+    "cagr": 0.31218870118175013,
+    "mdd": -0.5968812703516838,
+    "excess_paired_taiex": 2.8774084217656846,
+    "round_trips_per_year": 257.2909418116377,
+    "cost_per_avg_equity_year": 0.1362312356482907,
+    "closed_trades": 1702,
+    "mean_trade": 0.015287614524952883,
+    "median_trade": -0.011830581180853556,
+    "trimmed_trade_mean": -0.004275312671397809,
+    "trimmed_top1_mean": 0.00436466415623981,
+    "top1_contribution_pct": 128.25145910218748,
+    "t_naive": 3.7462828421506784,
+    "exits": {
+     "danger_maintenance": 4,
+     "dropped_out": 1412,
+     "hold_cap": 131,
+     "stop_loss": 155
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N18_H20_E025",
+    "order": "ticker",
+    "n": 18,
+    "hold_sessions": 20,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.2589340951447319,
+    "avg_positions": 11.107378524295141,
+    "net": 0.5260051717099978,
+    "cagr": 0.06597769743440107,
+    "mdd": -0.2218696104728165,
+    "excess_paired_taiex": 0.1186102107981637,
+    "round_trips_per_year": 392.58788242351534,
+    "cost_per_avg_equity_year": 0.05136148978316029,
+    "closed_trades": 2597,
+    "mean_trade": 0.007669654096287458,
+    "median_trade": -0.011284148191017581,
+    "trimmed_trade_mean": -0.003995954733042706,
+    "trimmed_top1_mean": 0.0002586241890109142,
+    "top1_contribution_pct": 104.50418002630629,
+    "t_naive": 2.949714059400034,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1978,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "gates": {
+     "mdd_inside_25": true,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N18_H20_E050",
+    "order": "ticker",
+    "n": 18,
+    "hold_sessions": 20,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.519076843094971,
+    "avg_positions": 11.107378524295141,
+    "net": 1.1482790625382506,
+    "cagr": 0.12254063949910798,
+    "mdd": -0.40204358350730596,
+    "excess_paired_taiex": 0.20757416911323467,
+    "round_trips_per_year": 392.58788242351534,
+    "cost_per_avg_equity_year": 0.10264326849273418,
+    "closed_trades": 2597,
+    "mean_trade": 0.0076700371743895,
+    "median_trade": -0.011284148191017532,
+    "trimmed_trade_mean": -0.003995954733042708,
+    "trimmed_top1_mean": 0.00025901099065593863,
+    "top1_contribution_pct": 118.27544292352405,
+    "t_naive": 2.9499175451891326,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1978,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N18_H20_E075",
+    "order": "ticker",
+    "n": 18,
+    "hold_sessions": 20,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.7770681702842702,
+    "avg_positions": 11.10617876424715,
+    "net": 1.8003512540732527,
+    "cagr": 0.1684362181791852,
+    "mdd": -0.5454664049517816,
+    "excess_paired_taiex": 0.18908095140325187,
+    "round_trips_per_year": 392.28554289142176,
+    "cost_per_avg_equity_year": 0.15312932464458517,
+    "closed_trades": 2595,
+    "mean_trade": 0.00769999872346917,
+    "median_trade": -0.01128414819101763,
+    "trimmed_trade_mean": -0.003972777198857953,
+    "trimmed_top1_mean": 0.0002834966589416505,
+    "top1_contribution_pct": 137.4545747118383,
+    "t_naive": 2.9593456216233323,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1976,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N18_H20_E100",
+    "order": "ticker",
+    "n": 18,
+    "hold_sessions": 20,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.9256981868746096,
+    "avg_positions": 9.958008398320336,
+    "net": 3.072373497580995,
+    "cagr": 0.23648974658647548,
+    "mdd": -0.6399141829510782,
+    "excess_paired_taiex": 1.0047667208022641,
+    "round_trips_per_year": 327.7360527894421,
+    "cost_per_avg_equity_year": 0.16794148755675056,
+    "closed_trades": 2168,
+    "mean_trade": 0.009464925146912462,
+    "median_trade": -0.010966203057550332,
+    "trimmed_trade_mean": -0.0027851449359261966,
+    "trimmed_top1_mean": 0.0021936310341679186,
+    "top1_contribution_pct": 115.72006737900176,
+    "t_naive": 3.330690188697905,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1599,
+     "hold_cap": 366,
+     "stop_loss": 197
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N18_H40_E025",
+    "order": "ticker",
+    "n": 18,
+    "hold_sessions": 40,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.2678983696699413,
+    "avg_positions": 11.456508698260349,
+    "net": 0.7454429862917475,
+    "cagr": 0.08784951675484454,
+    "mdd": -0.2367117100300532,
+    "excess_paired_taiex": 0.3218554837144061,
+    "round_trips_per_year": 354.1907618476305,
+    "cost_per_avg_equity_year": 0.04506755220247768,
+    "closed_trades": 2343,
+    "mean_trade": 0.011856733439421105,
+    "median_trade": -0.013373178069735448,
+    "trimmed_trade_mean": -0.007655434951782126,
+    "trimmed_top1_mean": -0.00041043601732162533,
+    "top1_contribution_pct": 114.57405689213883,
+    "t_naive": 3.2861448643221887,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 2005,
+     "hold_cap": 143,
+     "stop_loss": 189
+    },
+    "gates": {
+     "mdd_inside_25": true,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N18_H40_E050",
+    "order": "ticker",
+    "n": 18,
+    "hold_sessions": 40,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.5346296898679346,
+    "avg_positions": 11.456508698260349,
+    "net": 1.7488891864932516,
+    "cagr": 0.16516463948783944,
+    "mdd": -0.42171581758418375,
+    "excess_paired_taiex": 0.7719290614516772,
+    "round_trips_per_year": 354.1907618476305,
+    "cost_per_avg_equity_year": 0.08982718968211678,
+    "closed_trades": 2343,
+    "mean_trade": 0.011857133267299601,
+    "median_trade": -0.013373178069735476,
+    "trimmed_trade_mean": -0.00765543495178213,
+    "trimmed_top1_mean": -0.000410032225632265,
+    "top1_contribution_pct": 127.64356430493955,
+    "t_naive": 3.286293616276964,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 2005,
+     "hold_cap": 143,
+     "stop_loss": 189
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N18_H40_E075",
+    "order": "ticker",
+    "n": 18,
+    "hold_sessions": 40,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.7971586579640626,
+    "avg_positions": 11.454109178164368,
+    "net": 2.8591193693854984,
+    "cagr": 0.22647665405430684,
+    "mdd": -0.5647865555850033,
+    "excess_paired_taiex": 1.1892433109742542,
+    "round_trips_per_year": 354.0395920815837,
+    "cost_per_avg_equity_year": 0.1337684114463161,
+    "closed_trades": 2342,
+    "mean_trade": 0.01184212012794109,
+    "median_trade": -0.01337317806973544,
+    "trimmed_trade_mean": -0.007658710321245645,
+    "trimmed_top1_mean": -0.00043048411777136224,
+    "top1_contribution_pct": 148.66400412102303,
+    "t_naive": 3.2803099615294085,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 2004,
+     "hold_cap": 143,
+     "stop_loss": 189
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N18_H40_E100",
+    "order": "ticker",
+    "n": 18,
+    "hold_sessions": 40,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.943534824646933,
+    "avg_positions": 10.20995800839832,
+    "net": 5.102427128480248,
+    "cagr": 0.3144505261199637,
+    "mdd": -0.5859524293542804,
+    "excess_paired_taiex": 2.9764788537800837,
+    "round_trips_per_year": 284.50149970006,
+    "cost_per_avg_equity_year": 0.14245241757083194,
+    "closed_trades": 1882,
+    "mean_trade": 0.015201927020252318,
+    "median_trade": -0.012016572037021141,
+    "trimmed_trade_mean": -0.005946809576567237,
+    "trimmed_top1_mean": 0.002949141590606916,
+    "top1_contribution_pct": 134.48808166445752,
+    "t_naive": 3.6449188675316986,
+    "exits": {
+     "danger_maintenance": 5,
+     "dropped_out": 1573,
+     "hold_cap": 139,
+     "stop_loss": 165
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N24_H20_E025",
+    "order": "ticker",
+    "n": 24,
+    "hold_sessions": 20,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.2589340951447319,
+    "avg_positions": 11.107378524295141,
+    "net": 0.5260051717099978,
+    "cagr": 0.06597769743440107,
+    "mdd": -0.2218696104728165,
+    "excess_paired_taiex": 0.1186102107981637,
+    "round_trips_per_year": 392.58788242351534,
+    "cost_per_avg_equity_year": 0.05136148978316029,
+    "closed_trades": 2597,
+    "mean_trade": 0.007669654096287458,
+    "median_trade": -0.011284148191017581,
+    "trimmed_trade_mean": -0.003995954733042706,
+    "trimmed_top1_mean": 0.0002586241890109142,
+    "top1_contribution_pct": 104.50418002630629,
+    "t_naive": 2.949714059400034,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1978,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "gates": {
+     "mdd_inside_25": true,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N24_H20_E050",
+    "order": "ticker",
+    "n": 24,
+    "hold_sessions": 20,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.519076843094971,
+    "avg_positions": 11.107378524295141,
+    "net": 1.1482790625382506,
+    "cagr": 0.12254063949910798,
+    "mdd": -0.40204358350730596,
+    "excess_paired_taiex": 0.20757416911323467,
+    "round_trips_per_year": 392.58788242351534,
+    "cost_per_avg_equity_year": 0.10264326849273418,
+    "closed_trades": 2597,
+    "mean_trade": 0.0076700371743895,
+    "median_trade": -0.011284148191017532,
+    "trimmed_trade_mean": -0.003995954733042708,
+    "trimmed_top1_mean": 0.00025901099065593863,
+    "top1_contribution_pct": 118.27544292352405,
+    "t_naive": 2.9499175451891326,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1978,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N24_H20_E075",
+    "order": "ticker",
+    "n": 24,
+    "hold_sessions": 20,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.7770681702842702,
+    "avg_positions": 11.10617876424715,
+    "net": 1.8003512540732527,
+    "cagr": 0.1684362181791852,
+    "mdd": -0.5454664049517816,
+    "excess_paired_taiex": 0.18908095140325187,
+    "round_trips_per_year": 392.28554289142176,
+    "cost_per_avg_equity_year": 0.15312932464458517,
+    "closed_trades": 2595,
+    "mean_trade": 0.00769999872346917,
+    "median_trade": -0.01128414819101763,
+    "trimmed_trade_mean": -0.003972777198857953,
+    "trimmed_top1_mean": 0.0002834966589416505,
+    "top1_contribution_pct": 137.4545747118383,
+    "t_naive": 2.9593456216233323,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1976,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N24_H20_E100",
+    "order": "ticker",
+    "n": 24,
+    "hold_sessions": 20,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.9256981868746096,
+    "avg_positions": 9.958008398320336,
+    "net": 3.072373497580995,
+    "cagr": 0.23648974658647548,
+    "mdd": -0.6399141829510782,
+    "excess_paired_taiex": 1.0047667208022641,
+    "round_trips_per_year": 327.7360527894421,
+    "cost_per_avg_equity_year": 0.16794148755675056,
+    "closed_trades": 2168,
+    "mean_trade": 0.009464925146912462,
+    "median_trade": -0.010966203057550332,
+    "trimmed_trade_mean": -0.0027851449359261966,
+    "trimmed_top1_mean": 0.0021936310341679186,
+    "top1_contribution_pct": 115.72006737900176,
+    "t_naive": 3.330690188697905,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1599,
+     "hold_cap": 366,
+     "stop_loss": 197
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N24_H40_E025",
+    "order": "ticker",
+    "n": 24,
+    "hold_sessions": 40,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.2678983696699413,
+    "avg_positions": 11.456508698260349,
+    "net": 0.7454429862917475,
+    "cagr": 0.08784951675484454,
+    "mdd": -0.2367117100300532,
+    "excess_paired_taiex": 0.3218554837144061,
+    "round_trips_per_year": 354.1907618476305,
+    "cost_per_avg_equity_year": 0.04506755220247768,
+    "closed_trades": 2343,
+    "mean_trade": 0.011856733439421105,
+    "median_trade": -0.013373178069735448,
+    "trimmed_trade_mean": -0.007655434951782126,
+    "trimmed_top1_mean": -0.00041043601732162533,
+    "top1_contribution_pct": 114.57405689213883,
+    "t_naive": 3.2861448643221887,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 2005,
+     "hold_cap": 143,
+     "stop_loss": 189
+    },
+    "gates": {
+     "mdd_inside_25": true,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N24_H40_E050",
+    "order": "ticker",
+    "n": 24,
+    "hold_sessions": 40,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.5346296898679346,
+    "avg_positions": 11.456508698260349,
+    "net": 1.7488891864932516,
+    "cagr": 0.16516463948783944,
+    "mdd": -0.42171581758418375,
+    "excess_paired_taiex": 0.7719290614516772,
+    "round_trips_per_year": 354.1907618476305,
+    "cost_per_avg_equity_year": 0.08982718968211678,
+    "closed_trades": 2343,
+    "mean_trade": 0.011857133267299601,
+    "median_trade": -0.013373178069735476,
+    "trimmed_trade_mean": -0.00765543495178213,
+    "trimmed_top1_mean": -0.000410032225632265,
+    "top1_contribution_pct": 127.64356430493955,
+    "t_naive": 3.286293616276964,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 2005,
+     "hold_cap": 143,
+     "stop_loss": 189
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N24_H40_E075",
+    "order": "ticker",
+    "n": 24,
+    "hold_sessions": 40,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.7971586579640626,
+    "avg_positions": 11.454109178164368,
+    "net": 2.8591193693854984,
+    "cagr": 0.22647665405430684,
+    "mdd": -0.5647865555850033,
+    "excess_paired_taiex": 1.1892433109742542,
+    "round_trips_per_year": 354.0395920815837,
+    "cost_per_avg_equity_year": 0.1337684114463161,
+    "closed_trades": 2342,
+    "mean_trade": 0.01184212012794109,
+    "median_trade": -0.01337317806973544,
+    "trimmed_trade_mean": -0.007658710321245645,
+    "trimmed_top1_mean": -0.00043048411777136224,
+    "top1_contribution_pct": 148.66400412102303,
+    "t_naive": 3.2803099615294085,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 2004,
+     "hold_cap": 143,
+     "stop_loss": 189
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N24_H40_E100",
+    "order": "ticker",
+    "n": 24,
+    "hold_sessions": 40,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.943534824646933,
+    "avg_positions": 10.20995800839832,
+    "net": 5.102427128480248,
+    "cagr": 0.3144505261199637,
+    "mdd": -0.5859524293542804,
+    "excess_paired_taiex": 2.9764788537800837,
+    "round_trips_per_year": 284.50149970006,
+    "cost_per_avg_equity_year": 0.14245241757083194,
+    "closed_trades": 1882,
+    "mean_trade": 0.015201927020252318,
+    "median_trade": -0.012016572037021141,
+    "trimmed_trade_mean": -0.005946809576567237,
+    "trimmed_top1_mean": 0.002949141590606916,
+    "top1_contribution_pct": 134.48808166445752,
+    "t_naive": 3.6449188675316986,
+    "exits": {
+     "danger_maintenance": 5,
+     "dropped_out": 1573,
+     "hold_cap": 139,
+     "stop_loss": 165
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N6_H20_E025",
+    "order": "ticker",
+    "n": 6,
+    "hold_sessions": 20,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.28305232228131116,
+    "avg_positions": 5.487702459508099,
+    "net": 0.8729067364637526,
+    "cagr": 0.09950245372664757,
+    "mdd": -0.26723350458185735,
+    "excess_paired_taiex": 0.42160775275209383,
+    "round_trips_per_year": 156.9142171565687,
+    "cost_per_avg_equity_year": 0.04544282637704949,
+    "closed_trades": 1038,
+    "mean_trade": 0.012563288738122928,
+    "median_trade": -0.012669686081948654,
+    "trimmed_trade_mean": -0.0014030481456382595,
+    "trimmed_top1_mean": 0.004400452752006751,
+    "top1_contribution_pct": 68.91289753451396,
+    "t_naive": 2.886790428686909,
+    "exits": {
+     "danger_maintenance": 1,
+     "dropped_out": 739,
+     "hold_cap": 217,
+     "stop_loss": 81
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N6_H20_E050",
+    "order": "ticker",
+    "n": 6,
+    "hold_sessions": 20,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.563650485020394,
+    "avg_positions": 5.487702459508099,
+    "net": 2.1609861037912474,
+    "cagr": 0.1900304209645658,
+    "mdd": -0.4680916934997358,
+    "excess_paired_taiex": 1.1149879565790504,
+    "round_trips_per_year": 156.9142171565687,
+    "cost_per_avg_equity_year": 0.08993267082438564,
+    "closed_trades": 1038,
+    "mean_trade": 0.012563288738122931,
+    "median_trade": -0.01266968608194854,
+    "trimmed_trade_mean": -0.0014030481456382563,
+    "trimmed_top1_mean": 0.004400452752006755,
+    "top1_contribution_pct": 78.94104333555862,
+    "t_naive": 2.8867904286869095,
+    "exits": {
+     "danger_maintenance": 1,
+     "dropped_out": 739,
+     "hold_cap": 217,
+     "stop_loss": 81
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N6_H20_E075",
+    "order": "ticker",
+    "n": 6,
+    "hold_sessions": 20,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.8410538635810922,
+    "avg_positions": 5.487702459508099,
+    "net": 3.849070590596247,
+    "cagr": 0.26955299980829617,
+    "mdd": -0.612782025670829,
+    "excess_paired_taiex": 2.047824185625395,
+    "round_trips_per_year": 156.7630473905219,
+    "cost_per_avg_equity_year": 0.13313325264638826,
+    "closed_trades": 1037,
+    "mean_trade": 0.01260257450636606,
+    "median_trade": -0.012697939918374855,
+    "trimmed_trade_mean": -0.0013979828329647253,
+    "trimmed_top1_mean": 0.004410715233260306,
+    "top1_contribution_pct": 94.20675722455269,
+    "t_naive": 2.8901217633022376,
+    "exits": {
+     "danger_maintenance": 1,
+     "dropped_out": 738,
+     "hold_cap": 217,
+     "stop_loss": 81
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N6_H20_E100",
+    "order": "ticker",
+    "n": 6,
+    "hold_sessions": 20,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.874732153102748,
+    "avg_positions": 4.294541091781643,
+    "net": 1.67808163107125,
+    "cagr": 0.1605771758033807,
+    "mdd": -0.7151715954273545,
+    "excess_paired_taiex": -0.22707572329850567,
+    "round_trips_per_year": 126.22675464907019,
+    "cost_per_avg_equity_year": 0.14401298601740753,
+    "closed_trades": 835,
+    "mean_trade": 0.00790811792492346,
+    "median_trade": -0.013489047338312254,
+    "trimmed_trade_mean": -0.0034693837060436818,
+    "trimmed_top1_mean": 0.0009644379123647056,
+    "top1_contribution_pct": 125.1648227028749,
+    "t_naive": 1.81594128270306,
+    "exits": {
+     "danger_maintenance": 1,
+     "dropped_out": 608,
+     "hold_cap": 159,
+     "stop_loss": 67
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N6_H40_E025",
+    "order": "ticker",
+    "n": 6,
+    "hold_sessions": 40,
+    "target_exposure": 0.25,
+    "achieved_exposure": 0.297277738789463,
+    "avg_positions": 5.590281943611278,
+    "net": 0.6995708062337518,
+    "cagr": 0.08347858634301142,
+    "mdd": -0.3046106380832764,
+    "excess_paired_taiex": 0.2218684028402096,
+    "round_trips_per_year": 130.00599880023995,
+    "cost_per_avg_equity_year": 0.038025930109149286,
+    "closed_trades": 860,
+    "mean_trade": 0.013291198553113854,
+    "median_trade": -0.015766717120283286,
+    "trimmed_trade_mean": -0.007197988279363181,
+    "trimmed_top1_mean": 0.0028653226615179108,
+    "top1_contribution_pct": 91.31716394643708,
+    "t_naive": 2.2667792693132416,
+    "exits": {
+     "danger_maintenance": 1,
+     "dropped_out": 702,
+     "hold_cap": 70,
+     "stop_loss": 87
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": true,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N6_H40_E050",
+    "order": "ticker",
+    "n": 6,
+    "hold_sessions": 40,
+    "target_exposure": 0.5,
+    "achieved_exposure": 0.5893412099802524,
+    "avg_positions": 5.590281943611278,
+    "net": 1.5029721362750021,
+    "cagr": 0.14877374834669554,
+    "mdd": -0.5192156091802014,
+    "excess_paired_taiex": 0.39433395239799784,
+    "round_trips_per_year": 130.00599880023995,
+    "cost_per_avg_equity_year": 0.07580706706928941,
+    "closed_trades": 860,
+    "mean_trade": 0.013291198553113857,
+    "median_trade": -0.015766717120283307,
+    "trimmed_trade_mean": -0.007197988279363179,
+    "trimmed_top1_mean": 0.002865322661517912,
+    "top1_contribution_pct": 115.34314797776113,
+    "t_naive": 2.2667792693132425,
+    "exits": {
+     "danger_maintenance": 1,
+     "dropped_out": 702,
+     "hold_cap": 70,
+     "stop_loss": 87
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N6_H40_E075",
+    "order": "ticker",
+    "n": 6,
+    "hold_sessions": 40,
+    "target_exposure": 0.75,
+    "achieved_exposure": 0.8760860539138007,
+    "avg_positions": 5.589682063587283,
+    "net": 3.6396162029875,
+    "cagr": 0.26110700064779024,
+    "mdd": -0.6767103990384616,
+    "excess_paired_taiex": 1.7302245648321324,
+    "round_trips_per_year": 127.13377324535094,
+    "cost_per_avg_equity_year": 0.10769350492695753,
+    "closed_trades": 841,
+    "mean_trade": 0.016325748083329376,
+    "median_trade": -0.014112543535611675,
+    "trimmed_trade_mean": -0.004471610521267911,
+    "trimmed_top1_mean": 0.005890445159954569,
+    "top1_contribution_pct": 102.5190820198965,
+    "t_naive": 2.7598310571811777,
+    "exits": {
+     "danger_maintenance": 1,
+     "dropped_out": 690,
+     "hold_cap": 73,
+     "stop_loss": 77
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   },
+   {
+    "key": "ticker_N6_H40_E100",
+    "order": "ticker",
+    "n": 6,
+    "hold_sessions": 40,
+    "target_exposure": 1.0,
+    "achieved_exposure": 0.8629613062246401,
+    "avg_positions": 4.151769646070786,
+    "net": 0.8631640406187493,
+    "cagr": 0.09863592097775253,
+    "mdd": -0.7949618465190493,
+    "excess_paired_taiex": -1.0053661800611475,
+    "round_trips_per_year": 101.28374325134973,
+    "cost_per_avg_equity_year": 0.11858715023050331,
+    "closed_trades": 670,
+    "mean_trade": 0.009103527501649587,
+    "median_trade": -0.015900613127137097,
+    "trimmed_trade_mean": -0.00971049656763673,
+    "trimmed_top1_mean": -8.996318090855466e-05,
+    "top1_contribution_pct": 270.422841984338,
+    "t_naive": 1.4582169652149464,
+    "exits": {
+     "danger_maintenance": 1,
+     "dropped_out": 545,
+     "hold_cap": 55,
+     "stop_loss": 69
+    },
+    "gates": {
+     "mdd_inside_25": false,
+     "mdd_inside_40": false,
+     "cagr_beats_savings": true,
+     "trimmed_trade_mean_positive": false,
+     "median_trade_positive": false,
+     "all_four": false,
+     "all_four_with_40_bar": false
+    }
+   }
+  ],
+  "equal_exposure": {
+   "E025": {
+    "N6": {
+     "exposure": 0.28305232228131116,
+     "net": 0.8729067364637526,
+     "cagr": 0.09950245372664757,
+     "mdd": -0.26723350458185735,
+     "avg_positions": 5.487702459508099,
+     "trimmed_trade_mean": -0.0014030481456382595,
+     "median_trade": -0.012669686081948654,
+     "top1_contribution_pct": 68.91289753451396
+    },
+    "N12": {
+     "exposure": 0.26152204135995516,
+     "net": 0.5617057472270024,
+     "cagr": 0.0697107175312277,
+     "mdd": -0.2258982780233152,
+     "avg_positions": 10.714457108578284,
+     "trimmed_trade_mean": -0.003445395043071511,
+     "median_trade": -0.011364777414406734,
+     "top1_contribution_pct": 97.26027873876882
+    },
+    "N18": {
+     "exposure": 0.2589340951447319,
+     "net": 0.5260051717099978,
+     "cagr": 0.06597769743440107,
+     "mdd": -0.2218696104728165,
+     "avg_positions": 11.107378524295141,
+     "trimmed_trade_mean": -0.003995954733042706,
+     "median_trade": -0.011284148191017581,
+     "top1_contribution_pct": 104.50418002630629
+    },
+    "N24": {
+     "exposure": 0.2589340951447319,
+     "net": 0.5260051717099978,
+     "cagr": 0.06597769743440107,
+     "mdd": -0.2218696104728165,
+     "avg_positions": 11.107378524295141,
+     "trimmed_trade_mean": -0.003995954733042706,
+     "median_trade": -0.011284148191017581,
+     "top1_contribution_pct": 104.50418002630629
+    }
+   },
+   "E050": {
+    "N6": {
+     "exposure": 0.563650485020394,
+     "net": 2.1609861037912474,
+     "cagr": 0.1900304209645658,
+     "mdd": -0.4680916934997358,
+     "avg_positions": 5.487702459508099,
+     "trimmed_trade_mean": -0.0014030481456382563,
+     "median_trade": -0.01266968608194854,
+     "top1_contribution_pct": 78.94104333555862
+    },
+    "N12": {
+     "exposure": 0.5237724563122533,
+     "net": 1.230178475305495,
+     "cagr": 0.12890765731137566,
+     "mdd": -0.4070963368577807,
+     "avg_positions": 10.714457108578284,
+     "trimmed_trade_mean": -0.0034453950430715133,
+     "median_trade": -0.011364777414406597,
+     "top1_contribution_pct": 110.58667228087617
+    },
+    "N18": {
+     "exposure": 0.519076843094971,
+     "net": 1.1482790625382506,
+     "cagr": 0.12254063949910798,
+     "mdd": -0.40204358350730596,
+     "avg_positions": 11.107378524295141,
+     "trimmed_trade_mean": -0.003995954733042708,
+     "median_trade": -0.011284148191017532,
+     "top1_contribution_pct": 118.27544292352405
+    },
+    "N24": {
+     "exposure": 0.519076843094971,
+     "net": 1.1482790625382506,
+     "cagr": 0.12254063949910798,
+     "mdd": -0.40204358350730596,
+     "avg_positions": 11.107378524295141,
+     "trimmed_trade_mean": -0.003995954733042708,
+     "median_trade": -0.011284148191017532,
+     "top1_contribution_pct": 118.27544292352405
+    }
+   },
+   "E075": {
+    "N6": {
+     "exposure": 0.8410538635810922,
+     "net": 3.849070590596247,
+     "cagr": 0.26955299980829617,
+     "mdd": -0.612782025670829,
+     "avg_positions": 5.487702459508099,
+     "trimmed_trade_mean": -0.0013979828329647253,
+     "median_trade": -0.012697939918374855,
+     "top1_contribution_pct": 94.20675722455269
+    },
+    "N12": {
+     "exposure": 0.7837177612350364,
+     "net": 1.9391803383710013,
+     "cagr": 0.17701405859993824,
+     "mdd": -0.5516832014695903,
+     "avg_positions": 10.714457108578284,
+     "trimmed_trade_mean": -0.0034453950430715125,
+     "median_trade": -0.011364777414406559,
+     "top1_contribution_pct": 129.67309764068312
+    },
+    "N18": {
+     "exposure": 0.7770681702842702,
+     "net": 1.8003512540732527,
+     "cagr": 0.1684362181791852,
+     "mdd": -0.5454664049517816,
+     "avg_positions": 11.10617876424715,
+     "trimmed_trade_mean": -0.003972777198857953,
+     "median_trade": -0.01128414819101763,
+     "top1_contribution_pct": 137.4545747118383
+    },
+    "N24": {
+     "exposure": 0.7770681702842702,
+     "net": 1.8003512540732527,
+     "cagr": 0.1684362181791852,
+     "mdd": -0.5454664049517816,
+     "avg_positions": 11.10617876424715,
+     "trimmed_trade_mean": -0.003972777198857953,
+     "median_trade": -0.01128414819101763,
+     "top1_contribution_pct": 137.4545747118383
+    }
+   },
+   "E100": {
+    "N6": {
+     "exposure": 0.874732153102748,
+     "net": 1.67808163107125,
+     "cagr": 0.1605771758033807,
+     "mdd": -0.7151715954273545,
+     "avg_positions": 4.294541091781643,
+     "trimmed_trade_mean": -0.0034693837060436818,
+     "median_trade": -0.013489047338312254,
+     "top1_contribution_pct": 125.1648227028749
+    },
+    "N12": {
+     "exposure": 0.949853063928024,
+     "net": 4.32076131759425,
+     "cagr": 0.28749421429532074,
+     "mdd": -0.6455189088512389,
+     "avg_positions": 9.769646070785843,
+     "trimmed_trade_mean": -0.0015968876889405732,
+     "median_trade": -0.01134947796343117,
+     "top1_contribution_pct": 107.9503520549181
+    },
+    "N18": {
+     "exposure": 0.9256981868746096,
+     "net": 3.072373497580995,
+     "cagr": 0.23648974658647548,
+     "mdd": -0.6399141829510782,
+     "avg_positions": 9.958008398320336,
+     "trimmed_trade_mean": -0.0027851449359261966,
+     "median_trade": -0.010966203057550332,
+     "top1_contribution_pct": 115.72006737900176
+    },
+    "N24": {
+     "exposure": 0.9256981868746096,
+     "net": 3.072373497580995,
+     "cagr": 0.23648974658647548,
+     "mdd": -0.6399141829510782,
+     "avg_positions": 9.958008398320336,
+     "trimmed_trade_mean": -0.0027851449359261966,
+     "median_trade": -0.010966203057550332,
+     "top1_contribution_pct": 115.72006737900176
+    }
+   }
+  },
+  "gate_counts": {
+   "mdd_inside_25": 12,
+   "mdd_inside_40": 16,
+   "cagr_beats_savings": 64,
+   "trimmed_trade_mean_positive": 0,
+   "median_trade_positive": 0,
+   "all_four_25_bar": 0,
+   "all_four_40_bar": 0
+  },
+  "rows": 64,
+  "extremes": {
+   "top1_contribution_min": 66.39001042335757,
+   "top1_contribution_max": 270.422841984338,
+   "trimmed_trade_mean_best": -0.0013979828329647253,
+   "trimmed_trade_mean_worst": -0.00971049656763673,
+   "median_trade_best": -0.010966203057550332,
+   "median_trade_worst": -0.01993210855633054
+  },
+  "clip_control": {
+   "what": "the same engine, the same rule and the same target exposure, only the price set differs: the raw repaired prices against the coordinator's +/-30%/day clipped copy",
+   "config": {
+    "order": "ticker",
+    "n": 24,
+    "hold": 20,
+    "target_exposure": 0.5,
+    "weight": 0.045015122056599695,
+    "clip_cap": 0.3
+   },
+   "raw": {
+    "net": 1.1482790625382506,
+    "cagr": 0.12254063949910798,
+    "mdd": -0.40204358350730596,
+    "avg_positions": 11.107378524295141,
+    "avg_exposure": 0.519076843094971,
+    "trades_closed": 2597,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1978,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "median_trade": -0.011284148191017532,
+    "mean_trade": 0.0076700371743895
+   },
+   "clipped": {
+    "net": 1.1559387726292516,
+    "cagr": 0.12314477227284049,
+    "mdd": -0.39980432764624485,
+    "avg_positions": 11.107378524295141,
+    "avg_exposure": 0.519200737127152,
+    "trades_closed": 2597,
+    "exits": {
+     "danger_maintenance": 6,
+     "dropped_out": 1978,
+     "hold_cap": 402,
+     "stop_loss": 211
+    },
+    "median_trade": -0.011152350422016143,
+    "mean_trade": 0.0077025451009972105
+   },
+   "delta_raw_minus_clipped": {
+    "net_pp": -0.7659710091000971,
+    "mdd_pp": -0.22392558610611069
+   }
+  },
+  "production_exit_mix": {
+   "danger_maintenance": 6,
+   "dropped_out": 1978,
+   "hold_cap": 402,
+   "stop_loss": 211
+  },
+  "notes": [
+   "This is the research population (the frozen published picks, 2020-01-02 to 2026-11-24).  The published account track on the page runs on the 60 published runs the database still holds (2026-08-12 onwards).  The two are different populations and their numbers are not interchangeable.",
+   "The kill switch is off here on purpose: this table measures the execution layer, the same convention as the published 32-combination grid.",
+   "The number of positions is not free: the published long list is 12 names a session in every one of the 1608 sessions, so a rule that keeps a name after it drops out is holding names the published list no longer offers."
+  ]
+ },
+ "exdiv_adjusted_check": {
+  "what": "the realised-trade distribution measured twice: once on the repaired raw prices, once on the forward-adjusted prices built from them.  This is the D064 test, independently reproduced (every cell matched the published table exactly).",
+  "why_it_matters": "the unadjusted-dividend bias is real and is disclosed on the page, but it is not why the strategy fails: after the adjustment 2022 still loses and the trimmed per-trade return is still not significant.",
+  "measured_at": "2026-12-01T06:27:38.468841",
+  "measured_by": "scripts/build_ai_ledger_extra_stats.py (runs scripts/_debug/_realised_trade_test.py twice - raw and forward-adjusted - with RESULT_OUT, so each result carries the sha256 of the price set it used; the coordinator's own result files are not overwritten)",
+  "method_caveat": "this test uses the research simulator (clipped prices, a minimum holding period before a name can be dropped out), whose entry rule is a VARIANT of the live rule; the page's own numbers are the production engine's, measured over the equal-exposure grid (see position_count).  These numbers are not the live rule's numbers.",
+  "price_set_raw": {
+   "file": "scripts/_debug/_price_matrix.json",
+   "sha256_of_matrix": "f0a6abd164d19e9c6b39f1e3ee880e1bf17e40ade3f32e94fec1804be4afc3ef",
+   "source_table": "daily_data2_full",
+   "tickers": 271,
+   "rows": 446513,
+   "date_min": "2020-01-02",
+   "date_max": "2026-11-30",
+   "written_at": "2026-11-30T23:50:23.134632"
+  },
+  "price_set_adjusted": {
+   "file": "scripts/_debug/_price_matrix_adj.json",
+   "sha256_of_matrix": "74d1d1d217b7f6d9c673ce7a3907aeff95e837fdfb2f516245987c0cf9c951bb",
+   "bytes": 11131151,
+   "source": "daily_data2_full (raw) + is_ex_div/ref_price forward adjustment",
+   "tickers": 271,
+   "rows": 446513,
+   "adjusted_rows": 154367,
+   "ex_events": 772
+  },
+  "rows": [
+   {
+    "config": "score_N12_H40_E0.50",
+    "trades_raw": 541,
+    "trades_adjusted": 533,
+    "raw_trimmed_mean": -0.0016727970982112757,
+    "raw_t": -0.20435796425151692,
+    "raw_median": -0.06486982612277489,
+    "adjusted_trimmed_mean": 0.00893615142867195,
+    "adjusted_t": 1.012713820095628,
+    "adjusted_median": -0.06156146370478113,
+    "adjusted_top1_share": 0.4319380642916516,
+    "raw_2022": -0.2052159442608673,
+    "adjusted_2022": -0.22560917181473228,
+    "raw_per_year": {
+     "2020": 0.5997964723482505,
+     "2021": 0.5735222936790354,
+     "2022": -0.2052159442608673,
+     "2023": 0.37157617211630645,
+     "2024": -0.06515740920586899,
+     "2025": 0.207325643646584,
+     "2026": 0.3865740938129647
+    },
+    "adjusted_per_year": {
+     "2020": 0.5968405559312795,
+     "2021": 0.6136935654963802,
+     "2022": -0.22560917181473228,
+     "2023": 0.5158946827097255,
+     "2024": -0.05451956814832104,
+     "2025": 0.23511663578367936,
+     "2026": 0.33910590459690293
+    }
+   },
+   {
+    "config": "score_N24_H20_E0.50",
+    "trades_raw": 1374,
+    "trades_adjusted": 1374,
+    "raw_trimmed_mean": 0.005675529596411061,
+    "raw_t": 1.3905707981724378,
+    "raw_median": -0.02633978539344324,
+    "adjusted_trimmed_mean": 0.006958669090035066,
+    "adjusted_t": 1.7025943378105086,
+    "adjusted_median": -0.021136419064371668,
+    "adjusted_top1_share": 0.462428831122413,
+    "raw_2022": -0.19612952348695734,
+    "adjusted_2022": -0.18656950913345438,
+    "raw_per_year": {
+     "2020": 0.2875419462372515,
+     "2021": 0.3279696985539091,
+     "2022": -0.19612952348695734,
+     "2023": 0.29587263460911783,
+     "2024": -0.018335953583788922,
+     "2025": 0.11956710841471141,
+     "2026": 0.2451351780680986
+    },
+    "adjusted_per_year": {
+     "2020": 0.29613091180274353,
+     "2021": 0.33233787885918153,
+     "2022": -0.18656950913345438,
+     "2023": 0.30975796629929686,
+     "2024": -0.018771351470800002,
+     "2025": 0.12179460309670409,
+     "2026": 0.2470542008615615
+    }
+   },
+   {
+    "config": "score_N6_H40_E1.00",
+    "trades_raw": 228,
+    "trades_adjusted": 234,
+    "raw_trimmed_mean": 0.009409994194455063,
+    "raw_t": 0.5931043376711795,
+    "raw_median": -0.06910629625510921,
+    "adjusted_trimmed_mean": 0.008298144759547484,
+    "adjusted_t": 0.5364244027776887,
+    "adjusted_median": -0.06557651055400571,
+    "adjusted_top1_share": 0.2887143385127572,
+    "raw_2022": -0.371054944502629,
+    "adjusted_2022": -0.38364703803079914,
+    "raw_per_year": {
+     "2020": 1.1613293942665002,
+     "2021": 2.0194389753129216,
+     "2022": -0.371054944502629,
+     "2023": 0.5447382234824849,
+     "2024": -0.12553463817560406,
+     "2025": 0.29916571823882543,
+     "2026": 0.6782592013818429
+    },
+    "adjusted_per_year": {
+     "2020": 1.5140373059761099,
+     "2021": 0.9435732507892198,
+     "2022": -0.38364703803079914,
+     "2023": 0.6277516648003758,
+     "2024": -0.123478470239755,
+     "2025": 0.3078538627378702,
+     "2026": 0.43375296710932454
+    }
+   },
+   {
+    "config": "ticker_N24_H20_E0.50",
+    "trades_raw": 1378,
+    "trades_adjusted": 1378,
+    "raw_trimmed_mean": 0.005880421209221562,
+    "raw_t": 1.4366311626206552,
+    "raw_median": -0.025145720745995307,
+    "adjusted_trimmed_mean": 0.007167057115159156,
+    "adjusted_t": 1.74866470078013,
+    "adjusted_median": -0.020834548356632752,
+    "adjusted_top1_share": 0.4607852007433518,
+    "raw_2022": -0.1987510078197433,
+    "adjusted_2022": -0.18929793991563681,
+    "raw_per_year": {
+     "2020": 0.287858439172751,
+     "2021": 0.34963917402643263,
+     "2022": -0.1987510078197433,
+     "2023": 0.29545939816971933,
+     "2024": -0.010086019107061972,
+     "2025": 0.11922777406373797,
+     "2026": 0.22375920200227095
+    },
+    "adjusted_per_year": {
+     "2020": 0.29613091180274353,
+     "2021": 0.3541946068522932,
+     "2022": -0.18929793991563681,
+     "2023": 0.3097225389943261,
+     "2024": -0.01179362118141758,
+     "2025": 0.12230665657334772,
+     "2026": 0.22547939003237016
+    }
+   },
+   {
+    "config": "ticker_N6_H40_E1.00",
+    "trades_raw": 216,
+    "trades_adjusted": 215,
+    "raw_trimmed_mean": -0.0008829382708025624,
+    "raw_t": -0.0809893884637939,
+    "raw_median": -0.03515346896029428,
+    "adjusted_trimmed_mean": 0.004771331865109704,
+    "adjusted_t": 0.4138934779155473,
+    "adjusted_median": -0.025463221488326585,
+    "adjusted_top1_share": 0.41393837112332305,
+    "raw_2022": -0.37073896470180967,
+    "adjusted_2022": -0.3650375386007565,
+    "raw_per_year": {
+     "2020": 0.31425339701374977,
+     "2021": 0.8695888965506233,
+     "2022": -0.37073896470180967,
+     "2023": 0.042676640483579664,
+     "2024": -0.07199244889850165,
+     "2025": 0.14185943094703846,
+     "2026": 0.2666850683269013
+    },
+    "adjusted_per_year": {
+     "2020": 0.3589558208559791,
+     "2021": 0.8746091230758428,
+     "2022": -0.3650375386007565,
+     "2023": 0.042927583569080774,
+     "2024": -0.0769307617930659,
+     "2025": 0.23462120791960883,
+     "2026": 0.40614322745317133
+    }
+   }
+  ],
+  "headline": {
+   "score_N24_H20_E0.50_raw_trimmed_mean": 0.005675529596411061,
+   "score_N24_H20_E0.50_adjusted_trimmed_mean": 0.006958669090035066,
+   "score_N24_H20_E0.50_raw_t": 1.3905707981724378,
+   "score_N24_H20_E0.50_adjusted_t": 1.7025943378105086,
+   "score_N24_H20_E0.50_raw_2022": -0.19612952348695734,
+   "score_N24_H20_E0.50_adjusted_2022": -0.18656950913345438,
+   "exdiv_bias_value_per_trade_pp": 0.12831394936240054,
+   "adjusted_2022_still_negative": true,
+   "adjusted_trimmed_t_significant": false
+  },
+  "not_on_the_page_yet": "the page does not print these numbers: they belong to the research simulator, not to the production engine, and the page's own answer to the same question is the equal-exposure grid in position_count (0 of 64 configurations pass).  This block keeps the reproduction auditable."
+ }
+}
