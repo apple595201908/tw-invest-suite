@@ -1,0 +1,314 @@
+# 把兩個 t 的校正值與除權息對照表放進 artifact，並把 12-02 窗口的四個改動先寫成可演練的補丁
+
+日期：2026-12-02 00:50
+狀態：完成（唯讀量測；**未動任何 hashed 檔案**；頁面改動仍待 12-02 21:10 窗口）
+
+## 0. 一句話
+
+今晚沒有改頁面（`src/ai_ledger.py` 與 `scripts/publish_ghpages_daily.ps1` 都在雜湊集合內，提前改會讓 00:00 的 catch-up 整輪重建）。改做兩件**零重建成本**的事：
+
+1. **artifact 多了兩個區塊**：`tail_t_correction`（兩個樸素 t 的重現＋三種校正＋母體定義）與 `exdiv_event_table`（全母體每日期除權息筆數對照表＋研究母體事件清單）。頁面只要插值，不再需要寫死任何數字。
+2. **12-02 窗口的四個改動寫成補丁腳本並演練過**：dry-run 全數命中、頁面可編譯、publisher 的混合行尾被保留。
+
+## 1. artifact 的兩個新區塊
+
+`scripts/build_ai_ledger_extra_stats.py` 現在是唯一寫 `scripts/ai_ledger_extra_stats.json` 的腳本，並且多了兩個上游量測（都在 `scripts/_debug/`，不進雜湊集合）：
+
+| 區塊 | 上游 | 內容 |
+|---|---|---|
+| `tail_t_correction` | `scripts/_debug/_tail_t_correction.py` | 兩個樸素 t 的重現＋日期叢聚／NW(19)／非重疊三種校正＋母體定義（含中文標籤）＋fit/test 分窗 |
+| `exdiv_event_table` | `scripts/_debug/_exdiv_event_table.py` | `daily_data2_full` 的 `is_ex_div=1` 全母體對照表（2,482 筆／729 日期）＋研究母體 772 筆事件清單 |
+
+### 1.1 t 校正（數字來自 artifact，非手打）
+
+| | 樸素 t（頁面現在印的） | 日期叢聚 | NW(19) | 非重疊 |
+|---|---|---|---|---|
+| live 規則 | **−2.7054646696892233** | −2.408 | **−0.641** | **−0.470** |
+| 訊號層 | **+4.067**（頁面印 +4.07） | +4.173 | **+1.516** | **+1.183** |
+
+- live 規則的 test 窗（2024-01-02～2026-11-30，596 交易日）：樸素 **+2.924** → 非重疊 **−0.205**（符號翻回）。
+- 母體：live 規則＝每場前 6 檔 long pick（依代號排序）、2020–2026 凍結發佈母體、修剪後 8,462 筆／1,567 交易日；訊號層＝MR 進場池（e240 > 0 且 e60 < 0）、858 事件／542 交易日。
+
+### 1.2 除權息對照表
+
+- 全母體：`daily_data2_full` 共 3,717,194 列、2,628 檔、2020-01-02～2026-12-01；其中 `is_ex_div = 1` 的 **2,482 筆，分布在 729 個日期**（2020-02-11～**2026-07-31**）。
+- **2026-08-12 之後全庫 0 筆** → 帳戶窗口（2026-08-12～2026-12-01）落在乾淨區。
+- 研究母體（long-pick 母體 271 檔）：**772 筆事件、112 檔**，其中 **27 筆**落在 −12% 停損線之外（合計 −383.7058%、最差 −20.6323%）。
+- **獨立交叉比對通過**：新量測與已發布的 `exdiv.long_universe` 六個欄位**逐位相同**（events 772／tickers 112／stop 27／raw −1899.1751／stop −383.7058／worst −20.6323）。
+
+### 1.3 為什麼對照表是「不含窗口」的
+
+舊的 artifact 把帳戶窗口寫死成 `["2026-08-12","2026-11-30"]`，帳戶多交易一場，頁面第 19 列就印出過時窗口。新區塊**不含任何窗口**，只含「哪一天有幾筆」，所以頁面可以用**自己的**窗口（payload 的 `metrics.start_date/end_date`）去加總，永遠不會過時。頁面若量不到，印「未載入」，不印猜的數字（D048 §4）。
+
+## 2. builder 的自我斷言（全部通過）
+
+- 已發布數字不得靜默改變：`exdiv_adjusted_check` 的 rows／headline 逐格比對，D064 數字**沒有移動**（raw +0.568% t=+1.39 → adjusted +0.696% t=+1.70，2022 −19.61% → −18.66%）。
+- 規則 1：`generated_at` 不得早於 artifact 內任何時間戳（2026-12-02T00:25:10.812815）。
+- 規則 2：`label` 由內容推導（`post_repair+position_count+exdiv_adjusted+tail_t_correction+exdiv_event_table`），寫入後再驗一次。
+- t 區塊必須**重現** artifact 自己已發布的兩個 t（live 1e-9／訊號層 0.005 容差），否則整個寫入中止。
+- 除權息區塊的每日期筆數加總必須等於總事件數；獨立交叉比對不一致就中止。
+- 寫入檔案不得有 BOM／CRLF。
+
+## 3. 12-02 21:10 窗口的補丁（已寫好、已演練，尚未套用）
+
+補丁腳本：`_apply_1202_window.py`（工作區）。每個替換片段都必須**恰好命中一次**，否則中止；套用後先 `py_compile` 過才寫檔。
+
+| # | 改動 | 狀態 |
+|---|---|---|
+| ① | 兩個 t 改標：頁面同時印「樸素 t／校正後的值＋方法名／母體定義」 | dry-run 通過、頁面可編譯 |
+| ② | 第 19 列升級：窗口改用 payload 的帳戶窗口，筆數由 artifact 對照表加總；量不到就印「未載入」 | dry-run 通過 |
+| ③ | 最終判定第 10 行（影子軌 +16.47pp）改為 `warn` 並在句內帶限定語（研究軌／樣本內挑出／前 3 筆貢獻 336.70% 的實現損益） | dry-run 通過 |
+| ④ | publisher 等待上限由 nightly 排程的 `ExecutionTimeLimit` 推導（PT4H → 240 分 ＋ 15 分緩衝 ＝ 255 分 → 截止 03:05） | dry-run 通過、混合行尾保留 |
+| ⑤ | postflight 八個 rc 寫死 pass | **不由我執行**（`scripts/postflight_daily.py` 有協調者的未提交改動） |
+
+### 3.1 ④ 的推導：兩個數字同源，取更嚴的那個
+
+排程 `tw-invest-suite-publish`（22:50:50）實際執行的是 **`publish_verified_sites.ps1`**，它呼叫的是 **runtime** 目錄的 `publish_ghpages_daily.ps1`（repo 與 runtime 兩份必須 byte 相同，窗口腳本兩份都改）。
+
+**排程自己的上限也管著這件事**：`tw-invest-suite-publish` 的 `ExecutionTimeLimit` 原先是 **PT2H40M（160 分鐘）** → 它會在 01:30 把自己砍掉，比 publisher 的等待截止還早。協調者已於本輪把它提到 **PT5H**（NextRun 22:50:50、action 不變、Restart 1/PT10M 保留）。
+
+所以完整的規則不是單一數字，而是兩個上限取嚴者：
+
+```
+publisher_deadline = min( nightly_start + stage_budget + buffer,
+                          publish_start + task_limit - publish_duration )
+```
+
+- 第一項＝nightly 可能還要跑的時間：它自己的 `ExecutionTimeLimit`（PT4H ＝ 240 分）＋ 緩衝 15 分，從它**實際開始**的那一場算起。
+- 第二項＝**這支排程**自己能撐多久：`ExecutionTimeLimit`（PT5H ＝ 300 分）扣掉發布工作需要的 50 分。
+
+**現況數字**：nightly 21:30 起算 → 240＋15 → **12-03 01:45**；排程 22:50 起算 → 300−50 → **12-03 03:40** → 取嚴者 → **截止 01:45、等待預算 175 分**。
+
+**反過來看這個規則的用處**：若排程上限沒有提高（仍是 160 分），nightly 的 stage 預算最多只能到 **190 分**（21:30＋190＝00:40，再留約 50 分發布＝01:30），否則最壞情況必然被砍。兩個數字同源、一起動，不可能再各自漂移。
+
+實測（只跑推導、不跑發布）：在 12-02 00:47 執行 → 「58 分鐘（nightly 12-01 21:30 ＋240 ＋15 → 12-02 01:45；本任務 300 −50 → 04:56；取嚴者）」→ 截止 01:45；在正式發布的 22:50 執行則是 175 分、截止 12-03 01:45。
+
+## 4. 我的驗收腳本（工作區，零成本）
+
+`_accept_published_page.py` 補了三件事：
+
+1. **抓之前先確認這一份 release 已 verified**：`publication_result.json` 的 `nightly_id` 要等於頁面 payload 的 `nightly_id`，且 `status`／`report_status` 都是 `verified`、`postflight_exit == 0`，否則先等（預設 30 分鐘，每 15 秒輪詢）而不是去比對兩個站。
+2. **兩站不一致等 60 秒重抓一次**：兩個站是逐一上傳的，短時間內位元組不同是正常的；不一致時重抓一次，仍不一致才判紅。
+3. **重建中不算紅燈**（與協調者的修法同一個道理）：先讀鏈的狀態（`pipeline_run.json` status=running → 重建在跑；`daily_certification_catchup.py --check-only` → `READY_FOR_CATCHUP` → 重建待跑）。**重建會按設計換掉認證 marker 與發布收據**，所以那個窗內認證類的檢查一律 **NOT_EVALUABLE（INFO），不是 FAIL**；**兩個站之間是否逐位相同仍是真檢查**（本機 `public/` 正在被重寫，那只是第三個聲音）；**認證 marker 與頁面是不是同一晚**也是重建窗內降級、其餘時候照判的真檢查。
+
+實測一（今晚已發布的版本，認證有效）：receipt 閘門通過、兩站 content_match=True、marker 與頁面同夜（`5717a3f09153`）、19 個斷裂數字樣式與 329 個欄位全過、**PROBLEMS 空**。
+實測二（認證正過期、catch-up 待跑）：鏈狀態 `REBUILD_PENDING` → 收據不判、**PROBLEMS 空、exit=0**（不再假紅）。
+兩站不一致時的重抓等待＝90 秒（與協調者一致；publish 鏈是三步串行，第二站慢約 1 分鐘）。
+
+**兩站各層的位元組（12-02 00:56 實測）**：`data/ai-ledger.json` 兩站**逐位相同**（86a37d36f998f8e0、424,965 bytes）；`ai-ledger.html` 兩站剝掉 Cloudflare 注入後相同（299524e402f21dd4，groovelab 注入 367 bytes）。協調者的驗收比 payload，我的比 HTML，兩層都對。
+
+## 4.1 協調者在本輪做的兩件事（與我的窗口的關係）
+
+1. **postflight 判紅已修好並提交（`7935011b0`）**：`checks["tasks"]` 從寫死 `pass: True` 改成真的算 `bool(details) and all(bool(d.get("pass")) for d in details)`（publish 保留它的例外：rc 指的是上一場，證據是 `publication_result.json`）；repo 與 runtime 兩份逐位相同、py_compile 通過。
+   → **我的窗口本來就沒有碰那個檔案**（它是別人的未提交改動），現在窗口只剩三件事：兩個 t 改標、第 19 列升級、缺口②（publisher 預算同源）。
+2. **`tw-invest-suite-publish` 的 `ExecutionTimeLimit` PT2H40M → PT5H**（見 §3.1）。
+
+**副作用（要知道）**：`postflight_daily.py` 在雜湊集合內，改它會讓 **12-01 的認證記錄變成 stale**（`certification_valid('2026-12-01')` 現在是 **False**，但 `release_published('2026-12-01')` 仍是 True——那一輪的發布本身沒有問題）。連帶的影響是：**00:00 的 hourly catch-up 會看到 12-01 未認證，於是整輪重建 2026-12-01（約 70～100 分鐘）並重新認證／發布**。內容不會變（postflight 腳本不影響頁面），但預期今晚會多一輪重建，這不是故障。
+
+## 4.2 每日驗收的 8 個字面標記（12-03 00:30 那輪的規格）與兩個會假紅的細節
+
+協調者把「補丁有沒有真的上線」改成逐字比對兩個站的 `ai-ledger.html`，標記八個：
+
+`樸素 t=`／`Newey-West`／`非重疊子樣本`／`日期叢聚`／`凍結發佈母體`／`整個資料庫的除權息事件是 0 筆`／`研究軌、樣本內挑出`／`live_metrics.closed_trades`
+
+**（一）標記必須在 raw HTML 裡連續 —— 這件事差點造成假紅。**
+第 19 列原本寫成「同一段裡整個資料庫的除權息事件是 **`<strong>0 筆</strong>`**」，
+`<strong>` 插在「是」與「0 筆」之間 → **raw HTML 裡沒有「整個資料庫的除權息事件是 0 筆」這個連續字串**
+（剝掉標籤後才有）。逐字比對 raw HTML 會判 FAIL，而頁面其實是對的。
+已改為把整個片語包進 `<strong>`：`<strong>整個資料庫的除權息事件是 0 筆</strong>` → raw HTML 連續 ✓。
+**影子 render 現在直接用這 8 個標記當規格檢查**（raw 子字串，不剝標籤），補丁後 8/8 全過、未補丁時 1/8。
+
+**（二）artifact 沒有 `nightly_id` 欄位。**
+整個 `scripts/ai_ledger_extra_stats.json` 裡 `nightly_id` 出現 **0 次** → 拿 `artifact.nightly_id`
+去比 marker 的 nightly_id 會拿到 None，永遠不相等 → 那一條會變成**永久假紅**。
+可比的應該是**頁面 render 的來源**：`payload['nightly_id']`（＝`verdict_codes.ledger_nightly_id`
+＝ `5717a3f0915346cfb4a03a7e8842f7d5`）vs marker 的 nightly_id；artifact 那一側只能用
+`generated_at` 來認（它記的是量測時刻，不是那一輪的 nightly_id）。
+
+**（三）兩站各層的位元組（12-02 00:56 實測，urllib 取原始位元組後雜湊）**
+
+| 檔案 | github.io | groovelab | 結論 |
+|---|---|---|---|
+| `data/ai-ledger.json` | 86a37d36f998f8e0、424,965 bytes | 同 sha、同長度 | **逐位相同** |
+| `ai-ledger.html` | 299524e402f21dd4、121,402 bytes | 剝掉 Cloudflare 注入 367 bytes 後同 sha | **內容相同** |
+
+（用 PowerShell 的字串解碼結果去雜湊會得到假的差異——D079 已記這條教訓。）
+
+## 5. 這一輪沒有做的事（以及為什麼）
+
+- **沒有改頁面**：`src/ai_ledger.py` 在 `REPO_SOURCE_FILES` 裡，`scripts/publish_ghpages_daily.ps1` 在 `SOURCE_FILES` 裡。提前改 → 00:00 的 hourly catch-up 會整輪重建（約 70～100 分鐘），而且會撞上協調者 00:20 的 OS 排程驗收。
+- **沒有動 `public/`**：本機只讀不寫（`public/` 是 nightly certify＋publish 後的 canonical）。
+- **沒有動別人未提交的檔案**：`scripts/db_client.py`、`market_report.py`、`market_report_html.py`、`market_screen_daily.ps1`、`metadata_backfill_daily.ps1`、`nightly_health_daily.ps1`、`postflight_daily.py`、`run_daily.ps1`、`sync_legacy_tables.py`、`src/ml/features.py`、`src/ml/xgb_predictor.py`、`tests/*` 全部原樣。
+- **沒有把兩個上游腳本做成 hashed**：它們在 `scripts/_debug/`（`.gitignore` 第 54 行 `_debug/`），與既有的 `_realised_trade_test.py` 一致；但這次我把它們**強制加入版控**，因為 builder 是版控的、被驗證的 artifact 依賴它們，量測必須可重跑（`_realised_trade_test.py` 仍是舊的漏，未一起補，見待辦）。
+- **沒有處理「研究母體的生產引擎 × 還原權值」**：仍需要前復權的**開盤序列**（生產引擎是 FILL-NEXT-OPEN），兩套現有價格矩陣只有收盤價。
+
+## 6. 下一步（12-02 21:10 窗口）
+
+### 6.1 已經排好的無人值守執行
+
+| 項目 | 值 |
+|---|---|
+| 排程名稱 | `tw-invest-suite-1202-window` |
+| 觸發 | 2026-12-02 21:10:00（一次性） |
+| 動作 | `C:\Python314\python.exe -X utf8 <session workspace>\_run_1202_window.py` |
+| 登入 | `icemo`，**LogonType = Interactive** |
+| 日誌 | `<session workspace>\_window_1202.log` |
+
+**限制（要知道）**：這支排程是在**沒有提升權限**的 session 建立的（`Register-ScheduledTask` 與 `schtasks /change` 都回 Access denied，只有 `schtasks /create` 成功），所以它的登入類型只能是 **Interactive**：**21:10 必須有人登入這台機器，排程才會跑**。若當時沒有人登入，四個改動就不會在 12-02 落地（頁面維持舊文字到 12-03，不會壞掉）。備援是一行手動執行：
+
+```
+C:\Python314\python.exe -X utf8 "<session workspace>\_run_1202_window.py"
+```
+
+同一個限制現在也套在 `tw-invest-suite-publish` 上：協調者重建它時設 S4U 被拒 → 現在也是 **Interactive**（登入才跑、鎖屏仍會跑），緩解是 `StartWhenAvailable=true`。**所以 12-02 21:10～22:50 這台機器要保持登入**（同時套在我 21:10 的 patch、協調者 21:20 的條件式 push、協調者 00:20 的驗收，以及 12-02 的窗口排程）。
+
+**權限事實（兩個 session 都撞到，值得記檔）**：`schtasks /Change`、`Set-ScheduledTask`、`schtasks /Create /F` 全部 Access denied；**`schtasks /Delete` 與 `Register-ScheduledTask` 可以**。但刪掉之後 `schtasks /Create /XML` 仍然建不回來 → 必須用 cmdlet 重建，並逐項驗 Trigger／Action／NextRunTime／ExecutionTimeLimit。
+
+### 6.2 窗口內的步驟
+
+1. 用 `_apply_1202_window.py --apply` 套用 ①②③④，並把 repo／runtime 兩份 publisher 腳本比對到 byte 相同。
+2. 確認 `tw-invest-suite-publish` 的 `ExecutionTimeLimit` 已是 PT5H（**協調者已完成**；窗口腳本只在不是 PT5H 時才會動它，而且那一步失敗也不會擋住前面已完成的改動）。
+3. 重產 artifact（builder 約 110 秒），確認 D064 數字沒動、label 推導正確。
+4. 跑一次**不寫 `public/`** 的影子 render 驗證三處文案（閘門 1 已含這一步，約 7～9 秒）。
+5. 發布後跑 `_accept_published_page.py`（現在會先等 verified、再抓、兩站不一致會等 60 秒重抓）。
+6. postflight 判紅**已由協調者完成**（`7935011b0`），窗口不再碰那個檔案。
+
+### 6.3 執行器自帶的五道閘門與回滾
+
+`_run_1202_window.py` 依序做：
+
+| 閘門 | 內容 | 失敗時 |
+|---|---|---|
+| 0 | 現在仍在窗口內（早於 21:30）且**沒有 nightly 在跑** | 什麼都不寫 |
+| 1 | **影子 repo** 裡把「已打補丁」的頁面 render 一次（7～9 秒，完全不碰 `public/`）並檢查三處文案與第 19 列的窗口 | 什麼都不寫 |
+| 2 | 補丁套用（每個片段必須恰好命中一次） | 什麼都不寫 |
+| 3 | 兩份 publisher byte 相同＋頁面可編譯 | **回滾三個檔案** |
+| 4 | `source_hashes()` 77 筆全過（repo／runtime 一致） | **回滾三個檔案** |
+
+回滾的意思是：21:30 的 nightly 會找到它已認證的那份原始碼，四個改動等下一輪（12-03）再上，而不是讓 nightly 建出壞掉的頁面。
+
+回滾把三個檔案放回原狀，hash 也就回到 nightly 認證時的值，nightly 不會看到中途改動。閘門 0 另有作用：整個窗口（套用或回滾）必須在 **21:30 之前**跑完——若在 nightly 進行中改檔，`complete` 會以「source changed during nightly」讓整輪失敗。
+
+## 7. 窗口硬化（2026-12-02 01:10）
+
+### 7.1 排程的 action 改成 repo 路徑
+
+舊的 `tw-invest-suite-1202-window` 的 action 指向 session workspace
+（`C:\Users\icemo\.minimax\sessions\mvs_d5d4478…\workspace\_run_1202_window.py`）。
+那個目錄一旦被清理，21:10 的窗口就會整個作廢，而且事前無法察覺。
+三支腳本已搬到 repo 內 `scripts\_debug\`：
+
+- `_apply_1202_window.py`（與工作區版本 byte 相同，sha `fc1f73df6831cd89…`）
+- `_shadow_render.py`（與工作區版本 byte 相同，sha `887ec26b7ec262d7…`）
+- `_run_1202_window.py`（repo 版：新增冪等檢查、commit 訊息改走檔案）
+
+新排程 `tw-invest-suite-1202-window-run`：
+
+| 項目 | 值 |
+|---|---|
+| State | Ready（Next 2026-12-02 21:10:10） |
+| Action | `C:\Python314\python.exe -X utf8 C:\Users\icemo\Projects\tw-invest-suite\scripts\_debug\_run_1202_window.py` |
+| Trigger | 2026-12-02T21:10:00 與 2026-12-02T21:25:00 |
+| Principal | icemo／Interactive／Limited |
+| StartWhenAvailable | false |
+| MultipleInstances | IgnoreNew |
+| ExecutionTimeLimit | PT2H |
+| DisallowStartIfOnBatteries | **false**（舊排程是 true，筆電在電池狀態下不會啟動） |
+| StopIfGoingOnBatteries | **false** |
+
+舊排程 `tw-invest-suite-1202-window` 已刪除：先註冊新的、逐項驗過（State／NextRunTime／Action／Trigger／Settings／Principal）才刪。
+不刪的話兩個任務會在 21:10 同時套用補丁、互相回滾。
+
+### 7.2 冪等：同一個任務可以安全地跑兩次
+
+runner 的第一件事不是閘門，是問「四個改動是否已經在位」：比對 `src/ai_ledger.py` 與
+`scripts/publish_ghpages_daily.ps1` 的 sha256，或兩個只有套用後才存在的字串
+（頁面的「樸素 t=」、publisher 的「publisher wait budget」）。
+在位就寫一行 log 直接結束、一個位元組都不寫 → 21:25 那次觸發不會踩到 21:10 已經做好的事。
+
+### 7.3 「補丁已套用」的判定值（給 12-03 00:30 的驗收）
+
+| 檔案 | 套用前 | 套用後 |
+|---|---|---|
+| `src/ai_ledger.py` | len 290249／`11ef42e4e0d20d0ea4a72186a38ca5cf93eb0a1534dcf0834f38a617e5d6fe39` | len 296019／**`2d547d0cf56aa7cb314ecfe3c09e6520945b2969b42d1f2945af3f06eda3bdc1`** |
+| `scripts/publish_ghpages_daily.ps1`（repo 與 runtime 兩份相同） | len 3532／`ec954eb931451c78bd9ca8e5d9e532865d04efcf41897e0946b18399fa001172` | len 7568／**`a9c0f0f23c3fe56a6a7a84b2b90f5c1155426ff4c7da20744bffca4b3b1aeb07`** |
+
+這四個值可重現：`--emit-patched`／`--emit-publisher` 出來的位元組，與影子 render 實際拿去 render 的位元組 sha 相同
+（2026-12-02 01:04 各跑一次比對，四個 sha 全中）。
+
+
+> **2026-12-02 01:27 更正**：本節 publisher「套用前」的 sha 少了一個字（63 字），由協調者在比對時發現。實際值為 ec954eb931451c78bd9ca8e5d9e532865d04efcf41897e0946b18399fa001172（64 字）。本節四個值全部改由程式現算，見 scripts/_debug/_patch_state.py；任何手抄的雜湊值都不可信。
+
+### 7.4 commit 訊息走檔案
+
+`git commit -F <msg file> -- src/ai_ledger.py scripts/publish_ghpages_daily.ps1`：
+中文不經過 Windows 命令列（訊息檔 bare LF、UTF-8），路徑限定也擋掉別人已 staged 的東西被帶進來。
+
+### 7.5 repo 版影子 render 實測（2026-12-02 01:07）
+
+final verdict **17 行**；八個標記 **8/8 OK**；row 19 帶的是帳戶窗口
+「2026-08-12～2026-12-01，74 個交易日」；PROBLEMS: none；全程沒有寫 `public/`。
+兩個樸素 t 並列：live 樸素 t=-2.71 對 NW(19) -0.64／非重疊 -0.47／日期叢聚 -2.41；
+訊號層樸素 t=4.07 對 NW(19) 1.52／非重疊 1.18／日期叢聚 4.17；各自都帶母體定義。
+
+row 19 的完整句子：「同一段裡**整個資料庫的除權息事件是 0 筆**（對照表量測於 …；**全庫共 2,482 筆、集中在 729 個日期，最後一筆 2026-07-31**）」
+→ 「0 筆」指的是同一段窗口內全庫的筆數，後面立刻攤開全庫總量，不會被讀成「全庫 0 筆」。
+
+### 7.6 catch-up 今晚不會搶在 nightly 前面重建
+
+`daily_certification_catchup.py` 用 `latest_data_date()`（DB 的 `MAX(Date)`）當 data_date，
+當目標是 `expected_session(yesterday)`。
+19:00 的 finmind-download 落地後 `latest_data_date()` 會是 **2026-12-02**、目標仍是 **2026-12-01**
+→ 不相等就是 `WAITING_FOR_LANDED_SESSION`，只回一行 JSON、不動作。
+就算 19:00 下載失敗（latest 仍是 12-01），nightly 21:30 在跑時 `owner_running()` 會讓那次跳過（NIGHTLY_ALREADY_RUNNING）。
+所以 21:10 改 hashed 檔不會造成「23:00 把 12-01 重新發布、蓋掉 12-02」。
+
+### 7.7 尚未驗證的事
+
+- repo 版 runner 的完整五道閘門還沒在 repo 路徑上實跑過（gate 0 會因為 01:00 的重建正在跑而擋下），
+  只驗到 gate 1（影子 render 通過）。21:10 那次若 gate 1 失敗 → 什麼都不寫。
+- 21:10～22:50 機器必須保持登入（Interactive 排程），否則窗口順延到 12-03。
+
+## 8. 生產引擎 × 還原權值（2026-12-02 02:19）
+
+### 8.1 第一版做錯了，作廢
+
+第一版用 `load_sessions()`（live 期的 `market_screen_runs`）當母體。那等於在問「live 段（2026-08-12 起）有沒有差異」——而那段期間全庫沒有任何除權息事件（最後一筆 2026-07-31），所以答案必然是「兩邊一模一樣」。第一次跑出 raw 與還原權值完全相同（net −19.82%、MDD −36.23%、97 筆）就是這個原因，該結果作廢、不進紀錄。
+
+正確的母體是**凍結發佈 picks**（`scripts/_debug/_history_picks`，1,608 個交易日、2020-01-02～2026-11-24）。已驗證：這些 picks 的 long 名單恰好就是價格矩陣的那 271 檔（覆蓋 100%），所以價格矩陣就是這個母體的價格集。
+
+### 8.2 量法
+
+- 生產引擎（`src/ai_ledger.py` 的 `simulate()`）：AIV2 規則、FILL-NEXT-OPEN、零股、停損 −12%、持有上限 20 場、N=6、等權、進場＝每場前 6 檔 long pick（依代號排序）、資本 `RULES['initial_capital']`。
+- 基準線＝母體的等權曲線（raw 價格），**兩側同一條**，所以超額的差異只來自帳戶。
+- 價格集兩組：raw 與前復權（還原權值）。開盤價與收盤價套同一組因子：除權息日**之前**的每一個價格乘 `ref_price/prev_close`，除權息日當天不乘，多次事件連乘（專案自己的規則，`scripts/_debug/_build_adjusted_matrix.py`）。
+- **自我檢查**：用專案規則重算的調整後收盤價，與已發布的 `_price_matrix_adj.json` 逐格比對 → **0 不符** → 因子與專案完全一致（所以調整後的開盤價也可信）。
+- 四組：{raw, 還原權值} × {熔斷器關, 熔斷器開}（`kill_scope='policy'`）。
+
+### 8.3 結果
+
+| 價格集 | 熔斷器 | 淨報酬 | MDD | 交易筆數 | 修剪後平均／筆 | 中位數／筆 | t | 落在除權息日的停損出場 |
+|---|---|---|---|---|---|---|---|---|
+| raw | 關 | **+167.71%** | −67.83% | 999 | −0.363% | −1.183% | −1.53 | 30 |
+| 還原權值 | 關 | **+90.03%** | −73.30% | 1,000 | −0.466% | −1.430% | −1.91 | 28 |
+| raw | 開 | **+159.26%** | −66.99% | 970 | −0.505% | −1.332% | −2.11 | 27 |
+| 還原權值 | 開 | **+153.83%** | −67.77% | 970 | −0.517% | −1.361% | −2.26 | 22 |
+
+### 8.4 讀法（三件事）
+
+1. **判定沒有翻面。** 兩種價格集、熔斷器開或關，**每筆交易的修剪後平均與中位數都是負的**（−0.363%～−0.517%／筆；中位數 −1.183%～−1.361%），t 為負（−1.53～−2.26），MDD −66.99%～−73.30%。→ 「這個規則賺不到錢」在 raw 與還原權值下都成立；**負的判定不是除權息假象造成的**。
+2. **機制是真的，但很小，而且拿掉它不會變好。** 落在除權息日上的停損出場 30→28（熔斷器關）、27→22（熔斷器開），約佔出場的 2～3%。把假虧損拿掉，MDD 反而更差（−67.83%→−73.30%、−66.99%→−67.77%）。
+3. **兩組之間的淨報酬差是尾端效應，不是系統性差異。** 熔斷器開時 970 筆交易有 **797 筆完全相同**，top-10 交易幾乎是同一組；總實現損益只差 3.6%（1,375,584 vs 1,326,161）。熔斷器關時差到 49%，但那個差額全在少數尾端交易的進出與名次。→ 與頁面既有的結論一致：報酬集中在尾端，**連「raw 與還原權值哪個好」這種問題本身都由尾端決定**。
+
+### 8.5 不宣稱的事
+
+- **這不是頁面上的已發布數字。** 頁面的帳戶軌是 live 段（74 個交易日）、基準線是全市場；本節是 2020-01-02～2026-11-30 的凍結研究母體、基準線是母體等權曲線。兩者不可互換。
+- **D064 的區塊用的是另一支簡化引擎**（次收盤成交、價格裁切 ±30%、5 種組態、N=6／12／24），所以它的修剪後平均為正（+0.568%～+0.941%）與本節生產引擎的負值**不衝突**：兩支引擎的成交假設與部位數不同（頁面本身也寫過「成交假設會左右正負號」）。D064 那 5 組的中位數同樣都是負的。
+- **本節沒有上頁。** 上頁需要一個 artifact 區塊＋既有行內的改寫（最終判定維持 17 行），那是 12-03 的獨立變更，不混進今晚 21:10 的窗口。
+
+### 8.6 量測程式
+
+- `scripts/_debug/_engine_restored_weights.py`（量測程式）
+- `scripts/_debug/_engine_restored_weights.json`（結果，含每一筆交易）
+
+兩支都入版控：決策紀錄引用的每一個數字，其量測程式都不在 repo 裡就無法驗證。

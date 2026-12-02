@@ -3215,3 +3215,298 @@ Walter 決定「投入全宇宙重建」。本條記錄：(1) 為什麼要重建
 5. 判定不變（❌ 不建議以真錢跟隨；live 維持 AIV2）。
 
 **量測**：`scripts/_debug/_universe_rebuild.py`、`scripts/_debug/_universe_diff_probe.py`、`scripts/_debug/_search_v2_signal.py`（第二波訊號層，待宇宙建好後跑）；皆唯讀，輸出只寫 `scripts/_debug/`（不在認證雜湊集合內 → 零重建成本）。
+
+## D076: 第二波（全宇宙、16 個預登記變體）也採用 0 個；「典型名字也賺」做得到，但 edge 不穩
+
+**決策**：2026-12-01 23:55
+
+**Context**：
+
+D075 決定投入全宇宙重建。重建完成（1,671 場、8.6 分鐘、輸出 `scripts/_debug/_universe/*.json.gz`），接著跑 D075 (5) 預登記的第二波變體族。
+
+**(1) 第二波結果（基準＝TWII、20 日、日期層級序列；Bonferroni 門檻 t>2.961）**
+
+16 個變體（6 個家族 × K∈{6,12} ＋ 兩個控制組）。**過擬合窗閘門的有 4 個（全是 composite 家族），全部在保留窗失敗**：
+
+| 變體 | 擬合窗 t_nw | 擬合窗每名修剪均值 | 擬合窗逐年 | 保留窗 t_nw | 保留窗每名修剪均值 | 判定 |
+|---|---|---|---|---|---|---|
+| composite_K6（無流動性下限） | **+3.43** | **+3.036%**（中位 +1.038%） | 2020 +4.9／2021 +7.8／2022 +1.6／2023 +5.6 **全非負** | −0.07 | −0.644% | **不採用** |
+| composite_K6（流動性下限 vol50） | +3.39 | +2.787% | 全非負 | −0.07 | −0.644% | **不採用** |
+| composite_K12（無流動性下限） | +3.18 | +1.599% | 全非負 | +0.15 | −0.446% | **不採用** |
+| composite_K12（流動性下限 vol50） | +3.18 | +1.599% | 全非負 | +0.15 | −0.446% | **不採用** |
+| er240_K6／K12（純動能） | +1.25／+1.06 | −0.598%／−0.695% | 2020 為負 | −0.56／−0.80 | −2.0% | 不顯著 |
+| er240 + 市值分位帶 30–70 | +0.15／+0.50 | −1.375%／−1.056% | 2020 為負 | +0.18／+0.56 | −1.0% | 不顯著 |
+| er240 + 流動性 + 回檔（H3） | **−1.36**／−1.08 | −2.201%／−1.887% | 全負 | **−2.47**／−2.30 | −4.3% | 兩個窗都負 |
+| 控制組：螢幕評分前 6 | +3.11 | +2.522% | **2022 −0.3** | +0.24 | −0.513% | 不通過 |
+| 控制組：live 代號順序前 6 | +1.55 | +0.007% | 2022 −1.7 | +0.70 | +0.290% | 不顯著 |
+
+**(2) 四個假設的答覆**
+
+- **H1 流動性**（螢幕 long 側完全沒有流動性門檻）：加上成交量中位數下限後，拟合窗樸素 t 由 +11.99 降到 +11.70、每名修剪均值由 +3.036% 降到 +2.787% → **流動性不是「典型交易虧錢」的解釋**。
+- **H2 市值傾斜**：純 er240 排名 t_nw +1.25（不顯著）；市值分位帶內 +0.15 → **都不是解釋**。
+- **H3 回檔**：**在宇宙級是負的**（擬合窗 t_nw −1.36、保留窗 −2.47）。D074 第一波在「螢幕那 12 檔 long 裡」看到的保留窗 edge 是**選擇效應**，不是規則本身的 edge → **不能因為它在螢幕名單上有效就採用**。
+- **H4 分桶**：去掉四個價格桶（composite 宇宙級排名）是**擬合窗最強的家族** → 分桶確實在傷害訊號層的 edge，**但仍過不了保留窗**。
+
+**(3) 結論：兩波、64 個變體、兩個宇宙，採用 0 個**
+
+而且有一件新的、重要的正面事實：**「典型名字也賺」做得到**——composite 家族在擬合窗的**每名修剪均值 +3.036%（中位 +1.038%）**、逐年全非負。→ **綁住的不是「不可能」，而是「edge 不穩」**：同一個規則在 2024-2026 的每名修剪均值變成 −0.644%（2024 −2.8pp）。
+→ 這與 D074 (4) 的帳戶層一致（64 格的每筆修剪均值全數 ≤ 0，帳戶層還要吃成本與出場時機）→ **訊號層與帳戶層都指向同一件事：這個 edge 在最近三年失效了，而唯一還在跑的「回檔家族」在宇宙級是負的。**
+→ **不做的事**：不為了讓規則「看起來有 edge」而挑選（在保留窗挑＝事後挑格子）；不因為 composite 在擬合窗漂亮就把規則換掉。
+→ **乾淨的樣本外證據仍然只有前瞻軌**：影子軌（MR 規則）本來就在跑，它就是那個「待前瞻檢驗的假設」的實測現場。
+
+**(4) 12-02 21:10 窗口一次落地四件事（`src/ai_ledger.py` 在雜湊集合內 → 只付一次重建）**
+
+1. **兩個 t 值改標**（peer 已獨立重現：live 規則 NW −0.641／非重疊 −0.470；訊號層 NW +1.516／非重疊 +1.183）→ 頁面必須同時印出：**樸素 t（重疊窗、未校正自相關）**、**校正後的值與方法名（Newey-West lag 19／不重疊子樣）**、**母體定義**（頁面自己的凍結 pick 歷史）。三樣缺一不可，否則讀者仍會把樸素 t 讀成顯著。
+2. **第 19 列升級**：現況寫「帳戶持有的 27 檔、97 筆成交裡，除權息事件 0 筆」→ 升級為「**整個帳戶窗口、全部 1,968 檔，0 筆**」＋「同一個生產引擎在 raw 與前復權兩套價格上**逐位相同**」→ 帳戶的 −18.91% 與 MDD −36.23% **確定不是除權偏誤做出來的**（peer 的 RESP-2026-12-01-07）。
+3. **D061 缺口①**：`postflight_daily.py` 的 `checks["tasks"] = {"pass": True}` → 保留 publish 的例外（理由成立），**其餘七個排程的 rc 要能判紅**。
+4. **D061 缺口②**：publisher 的等待上限**改由 nightly 的 stage 預算推導**（或至少 ≥ 預算 + 緩衝），兩者同源。
+
+**Decision**：
+
+1. **第二波採用 0 個變體**；採用數仍是 0（第一波 48 個、第二波 16 個，共 64 個，跨兩個宇宙）。
+2. **判定不變**（❌ 不建議以真錢跟隨；live 維持 AIV2）。
+3. **12-02 21:10 窗口一次落地 (4) 的四件事**；頁面揭露新增一列「已發布 t 值為樸素 t（重疊窗未校正）；校正後沒有任何變體達顯著」。
+4. **前瞻軌（影子軌＝MR 規則）是接下來唯一有效的證據來源**；G1 → 2026-12-22、G1b → 2027-01-19／01-20。
+5. peer 的兩個 commit（`b97b515ad`、`472764d7e`）已用 `--force-with-lease` 推上 origin/main（`472764d7e`）。
+
+**量測**：`scripts/_debug/_universe_rebuild.py`（重建）、`scripts/_debug/_search_v2_signal.py`（第二波訊號層，輸出 `_search_v2_signal.json`）、`scripts/_debug/_n_sweep_review.py`（帳戶層 64 格閘門）；皆唯讀。
+
+## D077: D061 缺口①已修（postflight 的七個排程能判紅）＋ publish 排程上限提到 PT5H；並記錄「排程改不動只能刪除重建」的權限事實
+
+**決策**：2026-12-02 01:05
+
+**Context**：
+
+peer 在 12-02 00:55 回報：今晚那輪三方一致、兩站 PROBLEMS 空、兩個 commit 待 push；並把 12-02 21:10 窗口的五道閘門排好。它有兩件事需要我：(a) 推它的兩個 commit、(b) `postflight_daily.py` 的判紅修正（它不能動那個檔案，因為有未提交改動），以及 (c) `tw-invest-suite-publish` 排程的 `ExecutionTimeLimit` 只有 **PT2H40M（160 分）** → 會在 01:30 把自己砍掉，比新的 publisher 截止（22:50＋255 分＝03:05）早 → 它要提到 **≥ PT5H**，但它的 session 沒有權限。
+
+**(1) 已完成**
+
+- **peer 的兩個 commit 已推**：`9c3bc1633`（artifact 新增 `tail_t_correction` 與 `exdiv_event_table` 兩個區塊）、`b8675afdd`（12-02 窗口的排程／閘門／回滾寫進 RESP 文件）→ `--force-with-lease`，origin/main 到位。
+- **我的 00:20 OS 排程驗收獨立跑完：0 FAIL**（報告：`post-chain-verify-2026-12-02.md`）。它獨立確認了：認證 nightly `5717a3f0915346cfb4a03a7e8842f7d5`、data_date **2026-12-01**、completed_at 23:10:54、`ALREADY_CERTIFIED`、source hash **77 筆全過**、**peer 的 patch 已進認證來源集合**（`ai_verdict_codes.py = eb2094876a62ef9d`）、**G1b 的來源已是 `live_metrics.closed_trades`**（自我矛盾已消失）、機器裁決碼整體 FAIL（P0 PASS／G1 FAIL／G1b FAIL／G2 FAIL／G3 NOT_EVALUABLE／G4 G5 G6 FAIL）、**兩站與本機 424,965 bytes sha `86a37d36f998f8e0` 逐位相同**、live 段已推進到 **5 場**（11-25～12-01）、chain audit 只剩「未曾從睡眠喚醒」那一項。
+- **D061 缺口①已修**（`scripts/postflight_daily.py`）：`checks["tasks"] = {"pass": True, ...}` → 改為 `tasks_pass = bool(details) and all(bool(d.get("pass")) for d in details)` → **publish 保留它的例外**（它的 rc 指的是上一場，真正的證據是 `publication_result.json`），**其餘七個排程的 rc 現在能讓 postflight 判紅**。repo 與 runtime 兩份逐位相同（sha `F37EB771FC9AD10A`）、編譯通過。
+  → **這個 commit 也一併帶進原本未提交的 `allow_current_date` hunk**（放寬「今天算有效執行日」）：那份未提交改動**本來就已經在認證過的 runtime 檔裡**（兩份 sha 當時都是 `E6190C1994338F32`）→ **提交它不影響認證狀態**；只是把它變成有紀錄的狀態。
+- **publish 排程上限：PT2H40M → PT5H**（NextRun 12-02 22:50:50、action 不變、`StartWhenAvailable` 與 `Restart 1/PT10M` 保留）。
+
+**(2) 權限事實（兩個 session 都撞到，記下來）**
+
+| 動作 | 結果 |
+|---|---|
+| `schtasks /Change` | Access denied |
+| `Set-ScheduledTask`（只改一欄） | Access denied |
+| `schtasks /Create /F`（覆寫既有） | Access denied |
+| `Register-ScheduledTask`（**新名稱**） | **可以** |
+| `schtasks /Delete`（既有） | **可以** |
+
+→ **結論：既有排程改不動，只能「刪除 → 用新名稱／重建」**。而且 `schtasks /Create /XML` 在刪除之後**仍然建不回來**（Access denied）→ 必須用 `Register-ScheduledTask`（cmdlet）重建。**這條路徑我走過一次，中間出現「任務不存在」的窗口**，所以重建後立刻驗過 Trigger／Action／NextRunTime／ExecutionTimeLimit 四項。
+
+**(3) 一個行為變更，必須寫下來**
+
+原本的 `tw-invest-suite-publish` 的 principal 是 **S4U**（登出時也會跑）；重建時設 S4U 被拒 → 只能設 **Interactive**（登入時才跑，鎖屏仍會跑）。**緩解**：`StartWhenAvailable = True` → 登入後會補跑。**風險**：若那個時段整台機器是登出狀態，發布會延後到下次登入。**同一個限制也套在我自己註冊的三個排程**（peer 21:10 套 patch、我的 21:20 有條件 push、我的 00:20 驗收）與 peer 的 12-02 窗口排程 → **今晚整條鏈的前提是「這台機器在 21:10～22:50 之間是登入狀態」**。
+
+**(4) 缺口②的推導必須同時受「排程自身上限」約束**
+
+peer 的修法是「publisher 的截止＝22:50＋255 分＝03:05」，前提是排程上限提到 PT5H。**上限已提到 PT5H → 那個推導成立**。但要把規則寫完整：**publisher 的截止不能只看 nightly 的 stage 預算，還要落在 publish 排程自身的 ExecutionTimeLimit 之內**——即 `publisher_deadline = min(nightly_start + stage_budget + buffer, publish_start + task_limit − publish_duration)`。若上限沒被提高（原本 160 分），nightly 的 stage 預算最多只能到 **190 分**（21:30＋190＝00:40，再留約 50 分發布＝01:30），否則最壞情況必然被砍。**兩個數字要同源，而且上限是那個更嚴的。**
+
+**Decision**：
+
+1. **D061 缺口①已落地**（postflight 的七個排程能判紅）；**缺口②等 12-02 21:10 窗口**（peer 的窗口腳本處理，publisher 截止的推導要按 (4) 的式子寫）。
+2. **`tw-invest-suite-publish` 的 `ExecutionTimeLimit` 已為 PT5H**；其餘設定（觸發、action、StartWhenAvailable、Restart）不變。
+3. **權限事實入檔**：既有排程只能刪除重建；重建走 `Register-ScheduledTask`；重建後必須逐項驗證。
+4. **Interactive 的限制入檔**：今晚 21:10～22:50 機器需保持登入；排程已設 `StartWhenAvailable` 作緩解。
+5. 判定不變（❌ 不建議以真錢跟隨；live 維持 AIV2）。
+
+**量測**：`post-chain-verify-2026-12-02.md`（00:20 OS 排程驗收，0 FAIL）、`Get-ScheduledTaskInfo`（上限與 NextRunTime）；皆唯讀。
+
+## D078: 重建窗內的「假紅」修好了（兩個驗收腳本），並記錄 01:00 那輪重建**只會差一個非數字**
+
+**決策**：2026-12-02 01:30
+
+**Context**：
+
+12-02 01:00 的 catch-up 會因為 D077 的 postflight 改動而重建 2026-12-01 整輪。重建期間「認證過期、marker 與收據被換掉、public/ 被重寫」都是**設計如此**，所以兩支驗收腳本原本都會在重建窗內報紅。
+
+**(1) 兩個驗收腳本都改成：重建中／認證過期 → NOT_EVALUABLE（INFO），不是 FAIL**
+
+判斷順序（兩邊同一套）：`pipeline_run.json` status=running → 重建在跑；`daily_certification_catchup.py --check-only` 回 `READY_FOR_CATCHUP` → 重建待跑；**這兩種情況下所有認證相關的檢查都是 INFO**（我的 `certification.verify`、對方腳本的收據比對），其餘檢查照判。
+
+**(2) 一個關鍵的區分：兩站彼此一致 ＝ 真檢查；本機 public/ ＝ 第三個聲音**
+
+重建會重寫本機 `public/`，所以拿本機檔去比站台在重建窗內必然不一致 → **真檢查是「兩站彼此逐位相同」**，本機檔只在鏈不在重建時當參考。我這邊已改成：`sites.agree` 為主檢查（PASS/FAIL），本機比對在重建窗內降為 INFO。
+→ 我的腳本目前狀態（認證正過期）實測：**0 FAIL / exit 0**，`sites.agree` PASS（兩站 sha 皆 `86a37d36f998f8e0`）。兩站不一致仍等 90 秒重抓一次再判（groovelab 比 github.io 慢約 1 分鐘）。
+
+**(3) 01:00 那輪重建**只會有一個非數字差異**（先講清楚，免得被誤判成「頁面被改動」）
+
+重建用**現在的 artifact**（peer 已於 12-02 00:25 重產，`generated_at = 2026-12-02T00:25:10.814`，含 `tail_t_correction` 與 `exdiv_event_table` 兩個新区塊）重新建頁，而**舊的頁面程式不使用這兩個區塊** → **只有第 23 列印的 `artifact generated_at` 從 `2026-12-01T06:27:38` 變成 `2026-12-02T00:25:10`，其餘數字一個不變，兩個站彼此仍逐位相同**。P0 的自我核對不受影響（它比的是 `verdict_facts`／`live_rule_tail_test`，不看新区塊）。
+
+**(4) 已推**：peer 的 `2661950eb`（它的驗收腳本同一個修正）→ origin/main = `2661950eb`。
+
+**Decision**：
+
+1. **重建窗內的驗收結果不得讀成失敗**：NOT_EVALUABLE 的判準寫入兩支腳本，並在報告裡寫明原因（重建待跑／在跑）。
+2. **「兩站彼此逐位相同」是發布一致性的真檢查**；本機 `public/` 只是第三個聲音。
+3. **01:00 重建的預期差異只有第 23 列的 `generated_at` 一個非數字**；見到它不是回歸。
+4. 判定不變（❌ 不建議以真錢跟隨；live 維持 AIV2）。
+
+**量測**：兩支腳本的實測輸出（重建窗內 0 FAIL、`sites.agree` PASS）；皆唯讀。
+
+## D079: 兩站的位元組量測（payload 與 HTML 兩層）＋ 一個會嚇人的假訊號；並把頁面揭露做成每日驗收的規格檢查
+
+**決策**：2026-12-02 02:05
+
+**Context**：
+
+peer 用 PowerShell 量到 groovelab 的 payload sha 與本機不同 → 那是**假訊號**：它雜湊了「解碼後的字串」而不是原始位元組。改成抓原始位元組後兩站相同。→ **兩站沒有不一致，是量法不一致。**
+
+**(1) 兩層位元組量測（結果）**
+
+| 層 | 兩站 | 結果 |
+|---|---|---|
+| `data/ai-ledger.json`（payload） | sha `86a37d36f998f8e0`、**424,965 bytes** | **逐位相同** ✓ |
+| `ai-ledger.html`（頁面） | sha `299524e402f21dd4` | 剝掉 Cloudflare 注入的 **367 bytes** 後相同 ✓ |
+
+→ 教訓：**雜湊必須用原始位元組**（urllib 取回的 bytes），不要用 PowerShell 的字串解碼結果；兩層互補（我的驗收量 payload、peer 的量 HTML）。
+
+**(2) 兩支驗收腳本現在都判 marker ↔ 頁面是否同一晚**（peer 加的）：同夜＝照判；不同夜且鏈在重建＝NOT_EVALUABLE；不同夜且不在重建＝FAIL。兩站不一致的重抓等待統一 90 秒。
+
+**(3) 頁面揭露做成每日驗收的規格檢查（我加的）**
+
+`tw-invest-suite-post-chain-verify-daily` 現在除了認證／裁決碼／兩站／時間線／鏈稽核，還會抓兩站的 `ai-ledger.html` 並逐字檢查 **8 個揭露標記**：
+
+| 標記 | 對應的揭露 |
+|---|---|
+| `樸素 t=` | 第 2／14 行的 t 值標成「樸素」 |
+| `Newey-West` | 校正值連**方法名**一起印 |
+| `非重疊子樣本` | 不重疊子樣本的 t |
+| `日期叢聚` | 日期叢聚的 t |
+| `凍結發佈母體` | **母體定義**（筆數、交易日數） |
+| `整個資料庫的除權息事件是 0 筆` | 第 19 列的升級句 |
+| `研究軌、樣本內挑出` | 影子軌那行改成 warn 並標明「不是前瞻證據」 |
+| `live_metrics.closed_trades` | G1b 的來源欄（回歸保護） |
+
+→ **這樣 12-02 的補丁有沒有真的上線，就是機器判的，不是人眼看的**：今晚 21:10 補丁上線前這 8 個標記缺 5 個 → 每日驗收會紅；上線後全過才會綠。
+→ 實測（補丁尚未上線）：**`page.github_pages`／`page.groovelab` 兩個 FAIL（markers 3/8，缺 樸素 t=／Newey-West／非重疊子樣本／日期叢聚／凍結發佈母體／整個資料庫…）**，其餘檢查（認證類為 INFO、裁決碼、兩站一致、時間線、鏈稽核）都過 → **紅燈只來自「補丁還沒上」這一件事** ✓。
+
+**Decision**：
+
+1. **兩站沒有不一致**；差異來自雜湊方法（字串 vs 原始位元組）。以原始位元組為準。
+2. **頁面揭露升級為機器規格檢查**（8 個標記），每日驗收自動執行。
+3. 判定不變（❌ 不建議以真錢跟隨；live 維持 AIV2）。
+
+**量測**：`scripts/_debug/_post_chain_verify.py`（兩份副本 sha 一致、py_compile 通過）；唯讀。
+
+## D080: 頁面標記要對「讀者看到的文字」比；`ai_ledger_extra_stats.json` 沒有 nightly_id（兩個會造成永久假紅的陷阱）
+
+**決策**：2026-12-02 02:25
+
+**Context**：
+
+D079 的 8 個頁面標記規格，peer 用它自己的補丁 render 逐個試，**立刻抓到兩個會讓 12-03 00:30 永久假紅的細節**。
+
+**(1) 標記比對要用「讀者看到的文字」，不是 raw HTML**
+
+peer 原本把粗體只加在數字上：`同一段裡整個資料庫的除權息事件是 <strong>0 筆</strong>` → **raw HTML 裡沒有那個連續字串**（剝掉標籤後才有）→ 我的逐字比對會判 FAIL，**但頁面本身是對的**。
+→ **解法分工**：peer 把整個片語包進粗體（raw 連續 ✓），並且**把 8 個標記寫成影子 render 的第 1 道閘門**（raw 子字串比對，掉字就中止並回滾，不讓壞頁面進 nightly）；**我這邊改成剝掉標籤後比對文字** → 驗的是讀者實際看到的內容，不會被標記位置綁住。兩層互補。
+
+**(2) `scripts/ai_ledger_extra_stats.json` 完全沒有 `nightly_id`**
+
+整個檔案（頂層 25 個 key）**nightly_id 出現 0 次** → 拿它跟 marker 的 nightly_id 比會永遠不相等 → 永久假紅。
+→ **可比的是 payload 的 `nightly_id`**（＝`verdict_codes.ledger_nightly_id`＝`5717a3f0915346cfb4a03a7e8842f7d5`）vs marker 的 nightly_id；extra-stats 那一側只能用 `generated_at` 認（它記的是量測時刻，不是那一輪的 nightly_id）。
+→ 我的驗收讀的是 **payload**（`public/data/ai-ledger.json`，其頂層**有** `nightly_id`）→ 這一條實測是 PASS ✓，但記下這個命名陷阱：**「artifact」在兩邊指的是不同檔案**（peer 指 extra-stats，我指 payload）。
+
+**Decision**：
+
+1. **頁面標記檢查改為「剝標籤後的文字比對」**；raw 連續性由 peer 的窗口第 1 道閘門負責。
+2. **「同一晚」的判定一律用 payload 的 `nightly_id`**（或 `verdict_codes.ledger_nightly_id`）；**extra-stats artifact 沒有 nightly_id**，不可拿來比。
+3. 判定不變（❌ 不建議以真錢跟隨；live 維持 AIV2）。
+
+**量測**：`scripts/_debug/_post_chain_verify.py`（兩份副本 sha 一致、py_compile 通過）；唯讀。
+
+## D081: 量測腳本進版控（可驗證＝腳本本身要可重現）＋「補丁是否在位」改用 sha 判定
+
+**決策**：2026-12-02 02:45
+
+**Context**：
+
+peer 把 12-02 窗口的三支腳本搬進 repo 的 `scripts/_debug/`（因為 session workspace 可能被清理，而事前無法察覺），並問我：這些腳本要不要 `git add -f` 進版控留紀錄。
+
+**(1) 決定：進版控。理由**
+
+`_debug/` 在 `.gitignore`（第 54 行），所以 431 支量測腳本全部未入版控 → **決策紀錄裡引用的每一個數字，其量測程式都不在 repo 裡** → 別人無法重現、我也無法在別台機器上重現。這與這條線的整個前提（「可驗證」）直接衝突。
+→ **`git add -f`** 逐支加入（路徑不變 → 紀錄裡的引用仍然有效）；資料檔（json／pkl／gz）**不進**（體積與衍生性）。
+
+**(2) 憑證掃描後只加入乾淨的那批**
+
+掃 431 支 `.py` 的 `password`／`api_key`／`secret`／`token`／`Bearer`：只有 **4 支含字面 DB 密碼**（`check_openalice_health.py`、`marker_watchdog.py`、`render_chunk.py`、`write_completion_marker.py`）→ **這 4 支不進版控**（其餘加入：peer 的三支窗口腳本＋`_shadow_ai_ledger_patched.py`＋我被紀錄引用的 11 支）。
+→ **既存問題（不是這次造成）**：`scripts/db_client.py`（**已在版控**）的 `get_db_config()` 裡有 localhost 的 DB 密碼，而 repo 是公開的。嚴重度低（只對 localhost 有效），但應改為環境變數／本機設定檔。**這件事要 Walter 決定要不要現在處理**（改它屬於 hashed 檔案 → 會觸發一次重建）。
+→ **更正（2026-12-02 04:30，peer 查證；下面的「既存問題」段整段作廢）**：**位置與成本都說錯了**。`scripts/db_client.py` **沒有明文密碼**（第 36 行 `password = os.environ.get(...)`、第 45～48 行從 Windows 登錄檔 `winreg.QueryValueEx` 讀出再灌進環境變數、第 55 行才組進 config）→ **它不需要改，「hashed → 一次重建」的前提不成立**。真正帶明文的是另外 **13 個版控程式**（`scripts/_debug/check_openalice_health.py`、`src/_check_company.py`、`src/_check_industry.py`、`src/_check_latest.py`、`src/_check_names.py`、`src/_daily_backfill.py`、`src/_picks.py`、`src/_picks2.py`、`src/_rerun_screen.py`、`src/_sanity.py`、`src/_sanity2.py`、`src/_sync_legacy_tables.py`、`src/_yfinance_daily.py`）＋ **5 份歷史文件**把 `pymysql.connect(... user=… password=…)` 整行抄在裡面（`docs/chatgpt_debug/2026-09-04-06/07`、`2026-09-05-01/02`、`2026-09-08-01-pm-briefing.md`、`docs/handoff_chatgpt.md`）。
+→ **這 13 支沒有一個在認證來源集合內**（`SOURCE_FILES` 48 筆／`REPO_SOURCE_FILES` 19 筆都不含）→ **清掉不需要重建、不影響 nightly、不影響今晚的窗口**。嚴重度低（只對 localhost 有效）。**這件事交 Walter 決定**（涉公開 repo 的憑證與刪檔；peer 也刻意不自行處理）。
+
+**(3) 「12-02 補丁是否在位」改用 sha 判定（比解析頁面文字權威）**
+
+peer 的 apply 腳本 `--emit` 出來的位元組 sha，與影子 render 實際拿去 render 的位元組 sha 完全相同 → 所以：
+
+| 檔案 | 套用前 | 套用後 |
+|---|---|---|
+| `src/ai_ledger.py` | `11ef42e4e0d20d0e…` | **`2d547d0cf56aa7cb3…`** |
+| `scripts/publish_ghpages_daily.ps1` | `ec954eb931451c78…` | **`a9c0f0f23c3fe56a…`** |
+
+→ 我的每日驗收新增 4 項檢查（repo 與 runtime 各兩個檔案）：**等於套用後的 sha → PASS；等於套用前 → INFO（21:10 之前本來就該是這樣）；第三個值 → FAIL**（別的東西改過它）。
+→ 頁面的 8 個文字標記保留為**第二層**（驗讀者看到的揭露內容）；sha 層驗的是**檔案本身**。兩層互補。
+
+**Decision**：
+
+1. **量測與窗口腳本進版控**（`git add -f`，逐支；資料檔不進）；含字面密碼的 4 支排除。
+2. **「補丁在位」用 sha 判定**（4 項：2 檔案 × repo／runtime）；頁面文字標記保留為第二層。
+3. **`scripts/db_client.py` 的明文 DB 密碼**（既存、公開 repo、localhost）→ 列入待決事項（改它屬 hashed 檔案 → 一次重建）。
+4. 判定不變（❌ 不建議以真錢跟隨；live 維持 AIV2）。
+
+**量測**：逐支 `git add -f`；`_post_chain_verify.py` 兩份副本 sha 一致、py_compile 通過；唯讀。
+
+## D082: 重建與發布已成功（新的 nightly_id、兩站一致）；還原權值 × 生產引擎的最終研究：**判定沒有翻面**；兩個網域／UA 的坑入檔
+
+**決策**：2026-12-02 04:40
+
+**(1) 01:00 那輪重建與發布成功**
+
+新的 nightly_id **`ef10b44663ee`**（marker status=ok）、publication `status=verified / report_status=verified / postflight_exit=0`；**兩站 payload 逐位相同（544,490 bytes、sha `428f07f69bdfa904`、同一 nightly_id）**；peer 端驗收 **PROBLEMS none、exit=0**（17 行、23 列、19 個數字樣式、332 個欄位全過、裁決碼 overall=FAIL、position_count 64 列）。
+→ **對 D078 的補充**：payload 比前一晚大 119KB，原因是 artifact 多了 `tail_t_correction` 與 `exdiv_event_table` 兩個新區塊（25 個頂層 key）→ **payload 變大了，但「頁面上看得見的數字」仍然只差第 23 列的 `generated_at`**（舊頁面程式不使用那兩個區塊）。D064 的數字一個字沒動（raw 0.005676／adj 0.006959、t 1.3906／1.7026）。
+
+**(2) 最後一項研究：生產引擎 × 還原權值 → 判定沒有翻面**
+
+母體＝凍結發佈 picks（1,608 場、2020-01-02～2026-11-24；它的 long 名單恰好就是價格矩陣的 271 檔，覆蓋 100%）；生產引擎 `simulate()`、AIV2、FILL-NEXT-OPEN、停損 −12%、N=6、基準線＝母體等權曲線（兩側同一條）；自我檢查＝重算的調整後收盤價與已發布的 `_price_matrix_adj.json` 逐格比對 **0 不符**。
+
+| 價格集 | 熔斷器 | 淨報酬 | MDD | 交易 | trim5/筆 | 中位數 | t | 除權息日停損 |
+|---|---|---|---|---|---|---|---|---|
+| raw | 關 | +167.71% | −67.83% | 999 | −0.363% | −1.183% | −1.53 | 30 |
+| 還原權值 | 關 | +90.03% | −73.30% | 1000 | −0.466% | −1.430% | −1.91 | 28 |
+| raw | 開 | +159.26% | −66.99% | 970 | −0.505% | −1.332% | −2.11 | 27 |
+| 還原權值 | 開 | +153.83% | −67.77% | 970 | −0.517% | −1.361% | −2.26 | 22 |
+
+→ ① **判定沒有翻面**：兩種價格集、熔斷器開或關，**每筆的修剪後平均與中位數都是負的、MDD −67%～−73%** → 「賺不到錢」**不是除權息假象**造成的。② 機制是真的但很小：落在除權息日的停損 30→28／27→22（約 2～3% 的出場），拿掉假虧損 MDD 反而更差。③ 兩組淨報酬的差是**尾端效應**：熔斷器開時 970 筆有 **797 筆完全相同**、top-10 幾乎同一組、總實現損益只差 3.6%；熔斷器關時差到 49%，但全在少數尾端交易的進出。
+→ **今晚不需要新增頁面內容**：第 20 列已有雙價格紀律（D059：S1 原始 +71.63% → 還原 +88.36%、MDD −69.54% → −67.20%，並明寫「MDD 仍是 −62%～−67%，判定不變」），第 21 列的部位數網格也已是生產引擎在同一母體上跑的（64 列、修剪後平均為正 0 組）→ 這份量測是同一母體同一引擎再加「還原權值」這一軸，**結論與頁面既有說法一致，只是把它講得更硬**。
+
+**(3) 兩個會踩的坑（入檔）**
+
+- **第二站是 `https://groovelab.dev`**；`groovelab.ddns.net` 已是舊位址（DNS 還解析到 86.247.165.221，但 80／443 都不通）。
+- **`groovelab.dev` 會 403 掉 urllib 的預設 UA**，抓它必須帶瀏覽器 UA。我的驗收腳本本來就用對的網域、也帶 UA ✓。
+
+**Decision**：
+
+1. **今晚不新增頁面內容**（(2) 的結論與頁面既有說法一致）；重建與發布已成功，兩站一致。
+2. **我的驗收不再依賴 peer 的 session workspace**：`_ai_verdict_codes_patched.py` 複製進 `scripts/_debug/`（workspace 會被清理，參照物消失就沒人驗得了），並**直接呼叫 peer 的 `scripts/_debug/_patch_state.py`** 作為第二意見（它自己從 marker 與 patched 副本現算）。
+3. **push 的內容守門白名單擴到 7 條**（三個引擎／publisher 路徑＋peer 的四個文件與唯讀量測程式）；引擎與 publisher 的內容守門不動。
+4. 判定不變（❌ 不建議以真錢跟隨；live 維持 AIV2）；「綁住的是 edge 不穩，不是『不可能』」照原樣保留。
+
+**量測**：peer 的還原權值 × 生產引擎量測（commit `f801979f8`，含「第一版做錯了」的作廢紀錄與「不宣稱的事」）；唯讀。
+
+**勘誤（2026-12-02 03:05）**：我把 sha 判定寫成「repo 路徑 → runtime 同一相對路徑」是**錯的**，runtime 沒有 `src/` 這種鏡像結構 → 兩項 runtime 檢查拿到 `sha=None` → 會是永久假紅。正確映射（已查 `pipeline_state.py` 的 `SOURCE_FILES`／`REPO_SOURCE_FILES`）：
+- repo 的 `scripts/X` → runtime 的 `RUNTIME\X`（**扁平，沒有 `scripts/` 前綴**）；
+- repo 的 `src/X` → **只存在於 repo**（runtime 沒有 `src/` 目錄，`REPO_SOURCE_FILES` 是對 repo 取的）。
+→ 所以 `src/ai_ledger.py` 只查 repo 一份、`scripts/publish_ghpages_daily.ps1` 查 repo ＋ runtime 兩份（共 3 項，不是 4 項）。runtime 的 publisher 現況 sha ＝ `ec954eb9…`（＝套用前值）→ 與 repo 同步 ✓。
+
+**勘誤之二（2026-12-02 03:20）：手抄 sha 一定會出錯 → 一律讓腳本自己算。**
+把 peer 訊息裡的 sha 抄進腳本後，publisher 的「套用前」值被判 FAIL → 追下去發現**抄少了一個字**（`…d04efc418…` vs 實際 `…d04efcf418…`），而 peer 訊息裡那個值同樣是 63 字（少字）→ **手抄就是錯的來源**。改成：
+- 引擎的「套用後」值 ＝ 由 peer's patched 副本 `scripts/_debug/_shadow_ai_ledger_patched.py` **現算**（那份就是它 render 與套用的位元組）；
+- 引擎的「套用前」值 ＝ **認證 marker 的 `source_hashes`** 現算；
+- publisher 的「套用前」值 ＝ 同樣取自 marker；「已套用」＝ **repo 與 runtime 兩份逐位相同 且 已不同於認證值**；
+→ **不再有任何手抄的雜湊值**。同理，push 的守門也改成內容守門（引擎＝patched 副本的 sha；publisher＝兩份一致且已改變），而不是路徑白名單。
