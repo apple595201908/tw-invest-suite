@@ -312,3 +312,155 @@ row 19 的完整句子：「同一段裡**整個資料庫的除權息事件是 0
 - `scripts/_debug/_engine_restored_weights.json`（結果，含每一筆交易）
 
 兩支都入版控：決策紀錄引用的每一個數字，其量測程式都不在 repo 裡就無法驗證。
+
+## 9. 21:10 窗口失敗之後（2026-12-02 21:10～22:00）
+
+### 9.1 失敗是安全擋下，不是故障
+
+12-02 的窗口在 gate 1 失敗（LastResult=3），repo 的兩個 hashed 檔案一個位元組都沒動。
+原因：gate 1 原本要求「patched render 必須是 17 行」，而 12-02 的資料讓 live 段第一次有成交 → `src/ai_ledger.py:2591` 的條件式揭露（`if ls and not ls.get('trades')`）正確地消失 → 頁面是 16 行。
+**未套用補丁的頁面用 12-02 的資料也是 16 行** → 這跟補丁無關，是期待值寫錯了。
+閘門已改成真正的不變量：**「補丁不得改變行數」**（patched 與 unpatched 同日比對），窗口日期也參數化（`--window-day`／`--window-end`），同一支 runner 排到 12-03 21:10（21:25 再跑一次）。
+
+### 9.2 三件原本被我列成卡點的事，查證後都不是卡點
+
+| 原本的疑慮 | 查證結果 | 需要誰動作 |
+|---|---|---|
+| 兩個 `_debug` 腳本不在推送白名單 → 12-03 的窗口 commit 推不出去 | 白名單比的是 `origin/main..HEAD` 的**已提交**路徑，工作樹比對也只針對那些路徑 → 未 commit 的 `_debug` 改動不在比較範圍 | 不需要 |
+| 改 `_debug` 腳本會讓 nightly 認證失敗 | `pipeline_state.py` 的 `SOURCE_FILES`／`REPO_SOURCE_FILES`／`REPORT_FRONTEND_FILES` 沒有任何 `_debug` 條目，runtime 也沒有這兩支 → 不在雜湊集合 | 不需要 |
+| 窗口的 commit 會帶到別人未提交的工作 | runner 用 `git commit -F <訊息檔> -- src/ai_ledger.py scripts/publish_ghpages_daily.ps1` 路徑限定 | 不需要 |
+
+### 9.3 驗收腳本的判定行數：兩條路徑都對，但我先前的理由是錯的
+
+頁面自己的條件式揭露（`src/ai_ledger.py:2591`：`if ls and not ls.get('trades')`）用的是 `live_segment.trades`。
+而 `live_metrics.trades` **也是** live 段的成交筆數（`src/ai_ledger.py:1527-1528`：`len([t for t in trades if date >= LIVE_START])`）→ **兩個欄位是同一個數**。
+
+我在 21:35 說「`live_metrics` 沒有 `trades` 欄位 → 那個值永遠是 0 → 今晚 16 行的頁面必定假紅」，那是**錯的**：`metrics()` 回傳的欄位裡確實沒有，但 `live_total` 在外面補了 `trades` 與 `closed_trades`（`src/ai_ledger.py:1524-1528`），所以原本的推導方式本來就對。
+程式最後仍讀 `live_segment.trades`（因為頁面的條件式揭露就是靠它；兩者同值，結果不變），但**理由改寫**，這一點記在這裡——數字對、理由錯，跟整份文件其他地方用的是同一個標準。
+
+另外兩處同樣的問題，一併改成由 payload 推導、不寫死：
+
+| 檢查 | 舊的 | 新的 |
+|---|---|---|
+| `live_segment.state` | 必須是 `NOT_EVALUABLE` | 必須**與交易數一致**（0 筆 → `NOT_EVALUABLE`；有交易 → `EVALUABLE`，`src/ai_ledger.py:2860`） |
+| row 22 的字面標記 | 寫死 `0 筆成交`／`被動計價`／`NOT_EVALUABLE`／`買不起第` | 由 `live_segment` 推導：`N 筆成交`、`可評估性：<strong>STATE</strong>`；`被動計價` 只在 0 筆時要求；`買不起第` 只在差額為正時要求 |
+
+row 19 的七個數字（772／112／27／−383.71／−20.63…）來自固定 artifact `scripts/ai_ledger_extra_stats.json` 的 `long_universe` 區塊，不隨日期變動 → 那條檢查維持寫死是安全的。
+
+### 9.4 row 22 的第五條補丁：頁面不能自己打自己的嘴巴
+
+12-02 起 live 段第一次有成交，但 row 22 的那一段是**無條件**輸出的（`src/ai_ledger.py:3047-3055`）：它說「帳戶現在的部位**全部**是 live 段之前進場的」，又說「**這也是這一段沒有交易的原因**」——同一列裡會同時出現「N 筆成交」與「這一段沒有交易」。
+補丁第 11 條把這一段改成由資料推導：部位裡有幾檔是 live 段內進場的、成交筆數與買賣分拆、**現金到底夠不夠再開一檔**（`cash_shortfall` 的正負兩個分支），而「沒有交易的原因」只在真的沒有交易時才出現。
+補丁 dry run 已通過：11 個片段各只匹配一次、套用後可編譯、沒有寫任何檔。
+
+驗收腳本對 row 22 的現金那句只檢查**主張**（「現金不足以再開一檔」），兩種措辭都接受：12-02 那一輪的頁面還是舊的「買不起第 N 檔」，12-03 之後是新措辭，同一支腳本要讓兩輪都通過 → 檢查主張、不檢查措辭。
+（12-01 的頁面實測：5 檔部位、現金 101,911、等權每檔 131,542、差 29,631 → 差額為正，所以「不足以再開一檔」是正確的那個分支。）
+
+### 9.4.1 用 12-02 的真實 payload 驗過（新舊兩種措辭）
+
+`_live_segment_row(payload)` 是 payload 的**純函數** → 直接問 patched 的引擎它會印什麼，不用渲染、不碰資料庫、不寫 `public/`。
+
+12-02 的實測：live 段 6 個交易日、**2 筆成交（1 買、1 賣）**、state=EVALUABLE、持有 5 檔、**其中 4 檔是 live 段之前進場的**（1 檔是 live 段內進場的）、現金 94,009、等權每檔 131,542、差 37,533。
+
+**今晚頁面（未套補丁）印的是：**
+> 帳戶現在的 5 檔部位**全部是 live 段之前進場的**（進場日：2026-11-06、11-18、11-20、11-23）；現金 94,009 買不起第 6 檔（等權每檔 16.67% ＝ 131,542，差 37,533）→ 在有部位出場之前，帳戶不會再開新倉，**這也是這一段沒有交易的原因**。
+
+→ **兩句是假的**：持有 5 檔但只有 4 檔是 live 段之前進場的；而 live 段有 2 筆成交、而且已經有部位出場過（「在有部位出場之前」的前提已經不成立）。
+
+**12-03 補丁後印的是：**
+> 帳戶現在的 5 檔部位裡，4 檔是 live 段之前進場的（進場日：2026-11-06、11-18、11-20、11-23）、1 檔是 live 段內進場的。現金 94,009 **不足以再開一檔**（等權每檔 16.67% ＝ 131,542，差 37,533）。→ 部位數上限 6 檔，現在持有 5 檔。
+
+→ 每一句都是量測值；沒有重複句（「2 筆成交（1 買、1 賣）」只出現一次）。
+
+### 9.5 patched 頁面的 sha 改成現算
+
+runner 的冪等快路徑存著 patched 頁面的 byte image；補丁一改，那個 image 就過期（過期時 runner 會誤判補丁已套用）。
+現在改成：`_apply_1202_window.py --emit-patched` 產出後當場雜湊 → 寫回 runner → 讀回比對 → 一致才收工。沒有任何雜湊值是手抄的。
+
+### 9.5 12-03 窗口 gate 1 的演練（12-02 的資料，已過）
+
+`_shadow_render.py --patched` 在 12-02 的資料上跑：patched 與 unpatched 同為 **16 行**（12-02 失敗的那條閘門就是這個）、8 個字面標記全 OK、row 19 已是帳戶自己的窗口（2026-08-12～2026-12-02、75 個交易日）、該窗口內整個資料庫的除權息事件 0 筆 → **PROBLEMS none**。
+
+### 9.6 明文憑證：我的掃描既沒重現、也沒推翻（2026-12-03 更正）
+
+我在 12-02 稍早回報「公開 repo 裡有 13 支版控程式＋5 份歷史文件帶明文憑證」，並把處置方式交給 Walter 決定。
+12-02 深夜我用四種方法重查，得到四個 0 命中，於是我把結論寫成「前提不成立、問卷作廢」。
+**12-03 更正：那個結論方向錯了。** 我的掃描有兩處結構性限制，所以它**既不能重現、也不能推翻**：
+
+| 我的查法 | 範圍 | 結果 | 為什麼這不能推翻原結論 |
+|---|---|---|---|
+| 高訊號簽章 | 工作樹 4,663 檔 | 0 命中 | 掃的時候那 13 支**已經被清乾淨**（清理是未提交的改動）→ 掃到的是清理後的狀態 |
+| 高訊號簽章 | 891 個 commit | 0 命中 | 那批檔案裡憑證的寫法不在我的樣式集合內（已逐支驗過 9 支已 commit 版本：我的樣式 0 命中） |
+| DB 密碼的**字面值** | 所有版控檔 | 0 命中 | 讀到的是**輪替後**的新值（28 字元）；舊值（44 字元）本來就不會被命中 |
+| DB 密碼的**字面值** | 整份差異歷史 11.4 GB | 0 命中 | 同上 |
+
+→ 正確的說法只有一句：**我的掃描無法重現，也無法推翻**；把它寫成「前提不成立、問卷作廢」是拿掃描器的盲點當結論，帳本不能這樣改答案。
+（我先前那句「Walter 的兩個公開 repo 乾淨」也同樣不可靠：它只是「我的樣式 0 命中」，不是「沒有憑證」。）
+
+**後續（Walter 批准、peer 執行）**：DB 憑證已輪替（帳號其實是 `root@%`）、13 支程式已清乾淨、新值已寫入 `HKCU\Environment\TW_DB_PASSWORD`；**歷史改寫已放棄（見 §9.8）** —— 我先前寫「四道閘門過了才 force-push，排在今晚 21:40 之後」那一段作廢。
+**認證鏈沒有受影響**：清理那批在 23:12 的認證之前就到位了 → 77 個 source hash 全部相符 → 認證仍然有效（我現算過，不是照抄）。
+
+**實務影響**：已經在跑的行程（我的 session、peer 的 shell）繼承的是登入時的舊環境 → 讀 DB 會 `Access denied`；**排程任務不受影響**（Task Scheduler 從登錄檔建環境，不是登入時的快照）→ catch-up／publish／postflight／窗口／每日驗收照常。
+已在跑行程的修法（值全程不印出來）：
+```powershell
+$env:TW_DB_PASSWORD = [Environment]::GetEnvironmentVariable('TW_DB_PASSWORD','User')
+```
+實測：新值 28 字元、讀 DB OK（3,719,158 列、max date 2026-12-02）；舊值 44 字元 → `Access denied for user 'root'@'localhost' (using password: YES)`。
+
+### 9.7 12-03 00:30 的每日鏈驗收是紅的：兩盞燈，原因都查清了
+
+`tw-invest-suite-post-chain-verify-daily`（12-03 00:30）exit 1、`tw-invest-suite-daily-chain-audit`（00:30）exit 10。逐條查證：
+
+| 紅燈 | 原因 | 會不會自己清掉 |
+|---|---|---|
+| `page.github_pages`／`page.groovelab` FAIL：8 個補丁標記不在頁面上 | 補丁今晚 21:10 才上線 → 昨晚那一輪的頁面本來就沒有那 8 個標記 | **會**（今晚 21:30 的 nightly 渲染 patched 頁面 → 00:30 的驗收看得到標記） |
+| `chain.audit` exit=10 | 本機自 2026-09-12 07:52 就沒關過機、`powercfg /lastwake` 記錄數 0 → 睡眠喚醒證明**從來沒有真的發生過**（上一次收據 2026-11-24 的狀態就是 `ran_without_sleep_event`） | **不會**（要一次受控的 suspend→wake） |
+
+**這兩盞燈不會卡住發布**：`postflight_daily.py` 只判 8 個任務（daily-report／yfinance／health-check／sync-legacy／publish／company-refresh／metadata-backfill／market-screen），這兩個不在清單裡 → 不會形成「rc 停在 1 的自我封鎖」（12-03 00:05 的 postflight rc=0 即為證）。
+
+**睡眠喚醒那一對今晚也不會動到發布**：`scripts/sleep_wake_proof.ps1 -Mode arm` 只有在 `scripts/_debug/sleep_wake_proof.armed` 這個一次性授權檔存在時才會真的 suspend（授權用掉即刪）；實測授權檔不存在 → arm 會 `not armed`、exit 0 → 23:35 不會把發布中途弄睡。
+
+順帶一條好消息：協調者 00:30 那輪的記錄裡，`window_patch.repo.ai_ledger.py` 的 `post=3986c7b6…` 正是我 patched 副本的 sha → 他那份頁面補丁的 diff 已經對我的補丁對齊了 ✓。
+
+### 9.8 歷史改寫：壞的那一版作廢，但我「沒有東西可清」的結論本身是錯的（2026-12-03）
+
+我 §9.6 寫「歷史改寫在獨立 clone 裡做（四道閘門過了才 force-push，排在今晚 21:40 之後）」——**那一段作廢**。
+
+**先說我這一節後來自己推翻的部分**：我當時判定「安全貢獻為零、沒有東西可清」，那是用**我自己那條有洞的憑證位置規則**（少了「keyword 後可有一個引號」→ JSON key 形態 `"xxx": "值"` 完全抓不到）掃出來的。用修正後的規則重掃，committed tree 裡**有 20 處真正的憑證位置**（同一個 16 字元權杖，分散在 19 個被版控追蹤的檔案）。**「沒有東西可清」錯了**；「那份壞改寫不該推」沒錯。兩件事分開算。
+
+| 量測 | 結果 |
+|---|---|
+| 壞改寫動到的檔案 | 47 檔、305 處 |
+| 被取代的內容（逐位還原，只看形狀不印值） | **每一處都是剛好 4 個純數字** → 規則是「任何 4 位數字」的子字串取代，不是針對憑證 |
+| 命中位置 | ticker 代號、float 片段、文件行號、檔名雜湊 → 全是合法資料 |
+| 壞改寫後無法解析的 .json | **24 個**（含認證用 artifact `scripts/ai_ledger_extra_stats.json`、`public/data/chips.json`） |
+| 壞改寫後數字被位移的 .json | **40 個** |
+| 壞改寫有沒有碰到真正的憑證 | **完全沒有**（tree-filter 對那 19 個檔案一個字都沒改） |
+| 舊 DB 密碼（44 字元）在原始歷史 896 個 commit、全部路徑 | **0 命中** |
+| 舊 DB 密碼在壞改寫後歷史 696 個 commit | **0 命中** |
+| 舊 DB 密碼在我的工作樹（788 檔，含未追蹤） | **0 命中** |
+
+**那個 44 字元是從哪裡量到的**（協調者唯一還沒闢掉的變數，已關掉）：它是**我行程環境裡 `TW_DB_PASSWORD` 的登入時快照**（`os.environ` 現算＝44 字元），不是從任何檔案或版控讀到的；輪替後 `HKCU\Environment\TW_DB_PASSWORD` 是 28 字元。用 44 字元讀 DB 會 `Access denied for user 'root'@'localhost'`，用 28 字元讀得到 3,719,158 列（max date 2026-12-02）。我用 `git grep -F -f <樣式檔>`（樣式寫在檔案裡，不進命令列）掃過原始歷史 896 個 commit 的全部路徑 → 0 命中 → **它從未以可用形式進過版控**。
+
+**用修正後的規則，committed tip 的憑證位置有 23 處、4 個不同的值 —— 但只有 1 個是真正的憑證**（我先前把其中一個說成「權杖」，那是錯的，已更正）：
+
+| 形態 | 長度 | 次數 | 性質（我獨立量過） | 位置 |
+|---|---|---|---|---|
+| A（關鍵字＋引號值） | 16 | **20** | **佔位符，不是憑證**：純大寫、無數字、無小寫、12 個相異字元、字面含 `DB_PASSWORD`、不含 REAL/CHANGE/YOUR/XXX → 描述性佔位符，`redact` 掉沒有意義 | `src/_check_company.py`、`_check_industry.py`、`_check_latest.py`、`_check_names.py`、`_daily_backfill.py`、`_picks.py`、`_picks2.py`、`_rerun_screen.py`、`_sanity.py`、`_sanity2.py`、`_sync_legacy_tables.py`、`_yfinance_daily.py`（12 支）、`scripts/_debug/check_openalice_health.py`、`docs/chatgpt_debug/2026-09-04-06`／`-07`／`2026-09-05-01`／`-02`／`2026-09-08-01`（5 份）、`docs/handoff_chatgpt.md`（2 處） |
+| B2（環境變數賦值） | 18 | 1 | 佔位符（`.env.example`） | `.env.example:5` |
+| B2 | 38 | 1 | **我這份文件第 406 行的誤判**（下面說明） | `docs/RESP-2026-12-02-01-…md:406` |
+| B2 | 6 | 1 | 佔位符（schema 說明） | `docs/data-schema.md:9` |
+
+**真正的憑證是那個 4 字元的舊 dev 密碼，它不在 tip、在歷史裡**：我獨立從舊 commit 的 form-B 位置（`scripts/db_client.py` 的 `os.environ.get('TW_DB_PASSWORD', …)` 預設引數）找出它，全歷史足跡＝**144 個 commit、40 個路徑、原 tip 0 處**（唯一 blob 112 個、每 blob 123 處、3,707 個 (commit, path) 對；協調者用「每個 commit 的樹」計數得 4,362 處 —— 兩者單位不同，形狀一致）。它在 2026-09-21 的 commit `a6eb0586a` 就從 tip 清掉了，只留在舊 commit 裡；它早已失效且只在 localhost 用過。
+
+**所以 v2 改寫的形狀是對的**：只動舊 commit 的憑證位置、**tip 的樹逐位不變** → 公開頁面、所有 JSON、認證雜湊全部不受影響。v1 之所以毀資料，是因為它按**子字串**取代 4 位數字（連 ticker、float 片段、行號一起改），而不是只動憑證位置。
+
+**B2 會誤判我自己的文件**：我 §9.6 第 406 行是那個修法 `$env:TW_DB_PASSWORD = [Environment]::GetEnvironmentVariable('TW_DB_PASSWORD','User')`，B2 的引號是選用的 → 它把值抓成 `[Environment]::GetEnvironmentVariable(`（38 字元）→ 誤判成憑證位置。建議 B2 收緊成「值必須有引號」或「值不得以 `[` 開頭」（20 處佔位符都是 form A 且有引號 → 收緊後一個不漏）。兩個佔位符也該排除。
+
+**那 19 個帶著佔位符的檔案全部被版控追蹤，但它們帶的不是秘密** → 不需要為了清憑證 commit 任何東西，也不存在「下次 commit 會把秘密寫回歷史」的風險（真正帶著真憑證位置的工作樹檔案全部未被版控追蹤）。
+
+**被否掉的選項**：(a) v1 那份「任何 4 位數字」的壞改寫 —— 毀 24 個 JSON、40 個數字位移，而且完全沒碰到真憑證，安全貢獻為零；(b) 把 91 個「含該值」的檔案改成讀 `TW_DB_PASSWORD` —— 那些是 `public/data/*.json` 的普通資料，改了會再毀一次資料。**被推翻的**：我的「沒有東西可清所以不必改寫」—— 有東西可清（在歷史裡，144 個 commit）；**也被推翻的**：我第二次說的「20 處同一個 16 字元權杖」—— 那是佔位符。
+
+**留下的工具與狀態**：`scripts/_debug/_verify_credential_only_diff.py`（獨立閘門，29 秒，exit 0/1；**規則來源改成直接 import 協調者的 `scripts/_debug/_credential_rules.py`**，掃描／改寫／閘門三者不會漂移；新增 check 0 列出舊樹的憑證位置；對壞改寫實測：305 處非憑證位置、24 個壞 json、40 個數字位移、PROBLEMS 307）與 `scripts/_debug/_realign_after_force_push.py`（force-push 後用 `reset --mixed` 對齊，不動工作樹）。協調者的規則自測在我這邊跑 **0 failure**（6 正案例＋7 負案例＋混合格＋JSON 仍可解析＋positions/redact 一致）。壞改寫的 tree-filter 與 `_repair_rotated_credential.py` 標成「已否決、不可使用」，保留作紀錄。
+
+**對今晚的影響：零**。v2 只動舊 commit 的憑證位置、**tip 的樹逐位不變** → tip 的認證雜湊、公開頁面、所有 JSON 全部不變。那 19 個帶佔位符的檔案也不在認證雜湊集合（`REPO_SOURCE_FILES`／`SOURCE_FILES` 都沒有 `src/_*.py`、`scripts/_debug/check_openalice_health.py`、`docs/*`）→ 21:10 窗口與 21:30 nightly 的輸入不受影響。唯一要處理的是 force-push 會換掉所有 SHA → 我的 doc commit 會變孤兒 → 我在 21:10 前用 `reset --mixed` 對齊，窗口 commit 就落在新基線上。
