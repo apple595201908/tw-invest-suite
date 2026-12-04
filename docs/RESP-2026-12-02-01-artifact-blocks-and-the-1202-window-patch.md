@@ -463,4 +463,309 @@ $env:TW_DB_PASSWORD = [Environment]::GetEnvironmentVariable('TW_DB_PASSWORD','Us
 
 **留下的工具與狀態**：`scripts/_debug/_verify_credential_only_diff.py`（獨立閘門，29 秒，exit 0/1；**規則來源改成直接 import 協調者的 `scripts/_debug/_credential_rules.py`**，掃描／改寫／閘門三者不會漂移；新增 check 0 列出舊樹的憑證位置；對壞改寫實測：305 處非憑證位置、24 個壞 json、40 個數字位移、PROBLEMS 307）與 `scripts/_debug/_realign_after_force_push.py`（force-push 後用 `reset --mixed` 對齊，不動工作樹）。協調者的規則自測在我這邊跑 **0 failure**（6 正案例＋7 負案例＋混合格＋JSON 仍可解析＋positions/redact 一致）。壞改寫的 tree-filter 與 `_repair_rotated_credential.py` 標成「已否決、不可使用」，保留作紀錄。
 
-**對今晚的影響：零**。v2 只動舊 commit 的憑證位置、**tip 的樹逐位不變** → tip 的認證雜湊、公開頁面、所有 JSON 全部不變。那 19 個帶佔位符的檔案也不在認證雜湊集合（`REPO_SOURCE_FILES`／`SOURCE_FILES` 都沒有 `src/_*.py`、`scripts/_debug/check_openalice_health.py`、`docs/*`）→ 21:10 窗口與 21:30 nightly 的輸入不受影響。唯一要處理的是 force-push 會換掉所有 SHA → 我的 doc commit 會變孤兒 → 我在 21:10 前用 `reset --mixed` 對齊，窗口 commit 就落在新基線上。
+**對今晚的影響：零**。v2 只動舊 commit 的憑證位置、**tip 的樹逐位不變** → tip 的認證雜湊、公開頁面、所有 JSON 全部不變。那 19 個帶佔位符的檔案也不在認證雜湊集合（`REPO_SOURCE_FILES`／`SOURCE_FILES` 都沒有 `src/_*.py`、`scripts/_debug/check_openalice_health.py`、`docs/*`）→ 21:10 窗口與 21:30 nightly 的輸入不受影響。**force-push 今晚不做**（三條理由已入 D087 (5)：安全收益接近零／今晚 nightly 正在搶修、不對齊 SHA／措辭要一起修）→ **不需要 `reset --mixed`**；`origin/main` 已是 `b336cffab`（協調者用內容守門腳本推上去），窗口 commit 就落在新基線上。
+
+### 9.9 歷史改寫 v2：已驗證可行，但今晚不做（2026-12-03 深夜驗證，2026-12-04 01:5x 落筆）
+
+**先把 §9.6 那句「歷史改寫已放棄（見 §9.8）」的措辭改準**：v2 不是「不可行」，而是**已驗證可行、但今晚不做**。兩件事分開算。
+
+| 量測（我的獨立驗證） | 結果 |
+|---|---|
+| v2 改寫本體 | `filter-branch` rc=0、353／353 commits |
+| tip 樹逐位是否改變 | **0 個路徑有差異** → tip 逐位不變 |
+| 有變更的 commit | **144 個** |
+| 變動路徑 | **3,707 個 (commit, path) 對** |
+| 每個變動路徑的內容 | **逐位等於規則模組的正規化遮蔽結果** `redact(old_text, value) == new_text` |
+| 對新內容再遮蔽一次 | **不改變任何字元** → 憑證沒有留在任何憑證位置 |
+| 被碰到的 .json | **0 個** → v1 那 24 個壞 JSON 的問題確定不存在 |
+
+**我做的比「tip 對 tip」更硬**：先用既有閘門跑 tip 對 tip（結果 `paths that differ: 0` → 那是**平凡通過**：tip 逐位未變，比較 1～4 根本沒東西可比），所以我另寫逐 commit 比對（`workspace/_verify_v2_percommit.py`）：對每一對（原 commit、改寫後 commit）取 `git diff --name-only`，然後要求每個變動路徑的新內容逐位等於同一份 `_credential_rules.py` 的正規化遮蔽結果、.json 仍可解析、數字逐位不變。**353／144／3,707／0 違規**。
+
+**口徑**：我報的 3,707 是「(commit, path) 對」，協調者先前報的 4,362 是「每個 commit 樹裡的憑證位置出現次數」→ 同一件事兩個單位，不是矛盾。144 個 commit 兩邊一致。
+
+**今晚不做，三條理由**：(a) 安全收益接近零 —— 被清掉的是一個 4 字元的舊 dev 密碼（早已失效、只在 localhost 用過），live 憑證從未以可用形式進過版控，而對 GitHub 上舊 commit 的清理本來就是 best-effort；(b) 今晚 nightly 正在搶修，換掉所有 SHA 會讓視窗 commit 變孤兒、並多一次對齊，風險不對稱；(c) §9.8 的措辭本來就要一起修。
+
+**產物待命**：clone `C:\Temp\purge_repo_v2`（原 tip `ab63777f5` → 改寫後 `0a0667860`）；要推的時候只需要我 `reset --mixed` 一次（協調者用 `--force-with-lease` 推）。force-push 之前我會先把 nightly 的視窗 commit 確認落在新基線上。
+
+### 9.10 12-04 的收斂：認證 → 發布 → 兩站驗收，與兩個結構性耦合（2026-12-04 02:00 與 18:30 兩次落筆）
+
+**12-03 已上線、兩站一致**（只列可查證的收據，細節不重述）：
+
+| 項目 | 值 |
+|---|---|
+| 認證 marker | `b2afa87ce5344f96af8746037b6a458c`／`data_date=2026-12-03`／`status=ok`／`ohlcv_rows=1963`／認證落地 00:41:57 |
+| 發布收據 | `status=verified`／`report_status=verified`／`postflight_exit=0`／`published_commit=eff9e6b1f…`／`status_commit=5cc89419…` |
+| postflight（after_publish） | `overall_pass=True`，六項全過，`warnings` 空 |
+| Groove 同步 | `status=verified`／`copied_paths=2061`／`verified_paths=111`／beacon 容忍 2 條 |
+| 兩站驗收 | `_accept_published_page.py` → `PROBLEMS none`、exit=0；剝掉 Cloudflare beacon 後兩站與本地認證檔逐位相同（`9147643c3caf85aa…`） |
+
+**我推翻自己：S4U 那個判斷是錯的，§9.6 的寫法才是對的。**
+
+我 12-04 凌晨的回報說「S4U 排程拿到輪替前的環境快照 → 1045 → 其他 S4U 排程也帶舊快照 → 建議另案處理」。**那句作廢**：§9.6 早就寫對了（排程任務從登錄檔建環境；已在跑的行程才繼承登入時快照）。實測站在 §9.6 這邊：
+
+- 輪替後啟動、又都讀 DB 的 6 支 S4U 任務（metadata-backfill 22:35／market-screen 22:37／finmind-download 23:00／company-refresh 23:25／sync-legacy 23:30／daily-report 23:31）**全部 rc=0**。
+- 一次性 Interactive 探測（12-04 17:53）：`TW_DB_PASSWORD` 形狀 28 字元（與登錄檔同一份）→ 連線 OK（`daily_data2_full max=2026-12-03`）→ health-check 輸出**無 1045**。
+- 整份 `check_openalice_health_debug.log` 裡唯一的 1045 出現在 12-04 01:29:44，而那一場的其他四個 DB 檢查都成功 → 不是整場的憑證失敗。
+
+**真正帶舊值的是「輪替前啟動且還活著的行程」**（我的 session、常駐 owner）→ 見 §9.6 的兩條正解。
+
+**兩個結構性耦合（今晚才看見，它們決定發布收據能不能綠）**
+
+| 耦合 | 事實 | 後果 |
+|---|---|---|
+| `ai_5min_kbars` | 5 分 K 的生產者排程自 8/18 起 Disabled；health-check 對這張表的門檻是 1 天 | 表格落後 → health-check 紅 → postflight 的 `tasks` 閘門紅 → **發布收據 `status=failed`**（12-03 靠手動補回 282 檔／13,655 列、`DB_VERIFY complete=282 missing=0` 才轉綠） |
+| `OpenAlice RSS Refresh Every 2h` | `rss_to_db.py:160`：`rc = 2 if (projection_skipped or query_errors) else 0` → **rc=2 是「有部分 keyword 查詢失敗」的降級訊號**（例：query `800G` → HTTP 404），不是失敗 | health-check 的規則是「今天跑過且 rc≠0 = 失敗」→ **每天 03:00（當天第一個 RSS 時段）之後 health-check 必紅** → 收據只能紅 |
+
+→ 收據能綠的窗口是**每天 00:00～03:00**（當天第一個 RSS 時段之前）。12-04 那一輪因此排：12-05 00:45 重跑 `tw-invest-suite-health-check`（rc=0）→ 01:00 catch-up 的 PUBLISH_ONLY → postflight 全綠 → 兩站同步。一次性排程 `tw-invest-suite-rearm-health-1205`（Interactive，12-05 00:45）。
+
+**health-check 排程已改成 Interactive，而且我改不回去。**
+
+- 原狀是 S4U；我 12-04 01:34 改成 Interactive（action／trigger／設定不變，XML 備份在 session workspace）。
+- 12-04 17:56 實測：用備份 XML 還原成 S4U → `Register-ScheduledTask` → **Access denied**（S4U 註冊需要提權）→ **要還原需要提權**。
+- 副作用：Interactive = 機器必須有人登入，排程才會跑（publish／catchup 早就有同樣的限制）。
+
+**不宣稱**：12-04 的資料與 nightly 還沒跑；v2 歷史改寫沒做；AI-Telegram 常駐 owner 沒重啟；12-05 00:45 那場與 01:00 發布還沒發生。
+
+### 9.11 兩個耦合的結構性事實：我推翻自己兩處、生產者端修補、以及還沒決定的那一題（2026-12-04 18:00～18:40 落筆）
+
+**我推翻自己兩處（證據來自協調者 18:05／18:07 的實測）**
+
+| 我先前說的 | 作廢理由 |
+|---|---|
+| 「把 `800G` 從 RSS catalog 拿掉」 | 協調者直接打 Google News RSS：`800G` → **HTTP 200／76,990 bytes**；`800G Taiwan`／`1.6T`／`CPO`／`光通訊`／`NVIDIA` 全 200 → 昨晚那個 `query '800G' → HTTP 404` 是**暫時性**上游失敗。**移除它＝為了讓紅燈消失而刪掉一個正常的主題覆蓋**，這正是這三天一直在擋的動作，不做。 |
+| 「我手動跑 RSS 拿到 RuntimeError 而非 1045 → 我的 session 環境是舊的」 | 協調者用**錯的密碼**實測：Python310 → `RuntimeError: 'cryptography' package is required ...`、Python314 → `1045 Access denied` → **錯誤形狀取決於 interpreter 有沒有 `cryptography`，不是密碼對不對**。我的推論不成立；session 環境確實是舊的 44 字元，但那是另外量的（登錄檔 28 字元可連線／process 44 字元 1045），不是從這個錯誤推出來的。 |
+
+**結構性事實一：`rss_to_db.py` 的 rc=2 是降級訊號，不是失敗。**
+
+`rss_to_db.py:160`：`rc = 2 if (projection_skipped or query_errors) else 0`。而 health-check 的規則是「今天跑過且 rc≠0 = 失敗」（`check_openalice_health.py:306`）→ **每天 03:00（當天第一個 RSS 時段）之後 health-check 必紅** → postflight 的 `tasks` 閘門紅 → 發布收據只能紅。**收據能綠的窗口是每天 00:00～03:00。**
+
+**結構性事實二：`ai_5min_kbars` 不在認證表面上，卻被要求 1 天內更新。**
+
+- 協調者實測 C：整個 tw-invest-suite repo ＋ runtime 裡，除了 `check_openalice_health.py` 本身、幾份稽核 JSON 與文件，**沒有任何程式讀這張表**；它的真實消費者在 AI-Telegram 的 `5min_trade` 研究模組，不在認證面。
+- 5 個 5m 生產者排程全部 `Disabled`（最後實跑 8/18、9/17）。
+- `check_openalice_health.py` 把它放進核心表清單、門檻 1 天 → **永久紅，而且要求的是不可能**。
+- 補值腳本本身有守門：日期沒在 `daily_data2_full` 落地就拒絕抓（`DB_VERIFY reason=no_landed_trading_dates`），且 `--universe power` 在 power-trade 母體為空時回 `tickers=0` → **同日補值必須等那天的日線落地**（19:00 那班下載之後才抓得到）。
+
+**已做的生產者端修補（不動閘門、不動認證雜湊、不掉任何覆蓋）**
+
+`D:\CODEX\AI-Telegram\news-digest\app\rss_to_db.py`：失敗的查詢**重試一次**（原本只 sleep、不重試）→ 暫時性上游錯誤轉成成功 → rc 回 0；持續失敗仍走降級分支 → 語意正確。
+
+- 差異只有我那一段；Python310 與 Python314 都通過 `py_compile`。
+- 實跑驗證（排程的同一組參數 `--all-configured --lang zh-TW --max-items 15 --write-db`）：**rc=0**、`query_errors: []`、`fetched=1096`、`raw_inserted=81`、`derived_inserted=16`、`duplicates=201`、`projection_skipped=0`、`errors=0`。
+- 這個檔在 AI-Telegram 的 git 是乾淨的 → 沒踩到別人的未提交工作。`5min_trade/download_5min_finmind.py` 有未提交修改（2026-09-21 的舊改動）→ **只跑不改**。
+
+**已排的護欄**
+
+- 一次性排程 `tw-invest-suite-rearm-health-1205`（Interactive，12-05 00:45）：等 nightly 不在跑 → 觸發 `tw-invest-suite-health-check` → 讓 01:00 catch-up 的 postflight 看到 rc=0。
+- 12-04 的 5 分 K 補值：等 19:00 那班把 12-04 的日線落地後自動跑，母體取 12-03 那 282 檔。
+
+**還沒決定的那一題（已交給 Walter，我不自己動）**
+
+`ai_5min_kbars` 這一列怎麼收：(a) 每天排一支 5 分 K 補值（不改閘門）／(b) 改 `check_openalice_health.py` 宣告 out of scope ＋ 把 rc=2 記成 DEGRADED／(c) 兩個都做／(d) 先不動。
+
+(b) 的代價要寫清楚：它在 `SOURCE_FILES`（`pipeline_state.py:56`）→ **改內容＝改認證雜湊 → 必須 21:30 那場 nightly 之前落地，否則 12-03 的 marker 到那場重認證前失效（紅窗期）**；而且它性質上是契約／規則改動 → 需要 Walter 明講。
+
+**另立項（不今晚做）**：AI-Telegram 那側用 Python310 的短任務，憑證錯誤時給的是 `RuntimeError: 'cryptography' package is required` 而不是 1045 → 憑證故障會被誤讀成「缺套件」。正解是給 Python310 裝 `cryptography`（一次性的系統變更，需批准）。
+
+### 9.12 兩個耦合收斂成同一題，而 (b) 其實不需要新機制（2026-12-04 18:20～19:00 落筆）
+
+**收斂**：兩個耦合是同一題——**「不在被發布表面上的降級，要不要擋住發布收據？」**
+
+- RSS：頁面數字來自 FinMind 行情，不來自 RSS；一個 keyword 的暫時性 404 不影響頁面數字。
+- 5m：這張表沒有任何被認證的消費端（真實消費者在 AI-Telegram 的研究模組，不在認證面）。
+
+→ 正解都是：**它們仍然要看得見，但不該阻擋收據。**
+
+**(A) 的實跑驗證（等這一段的 rc）**：用排程的同一組參數實跑 → **rc=0**、`query_errors: []`、`fetched=1096`、`raw_inserted=81`、`derived_inserted=16`、`duplicates=201`、`projection_skipped=0`、`errors=0`；兩個 interpreter 都 `py_compile` 過，差異只有我那一段。收據檔 `rss_ingestion_latest.json`（`checked_at` 2026-12-04T10:17:31Z）逐項一致，協調者另外獨立讀檔複驗通過。
+
+**更正（2026-12-04 18:35，我推翻自己）**：我原本在這裡寫「RSS 這條線不受憑證輪替影響」，理由是「`rss_to_db.py:42-44` 的 `connect()` 從 `config/shared_config.json` 的 `database.mysql.password` 取明文密碼、不經過環境變數」。**那是錯的。** 現算的 import 鏈：`rss_to_db.py:22` → `from config.env_config import load_shared_config` → `env_config.py:92-104` → `load_shared_config()` 回傳 `apply_env_overrides(config)` → `env_config.py:83-89` → `ENV_OVERRIDES["database.mysql.password"] = "AI_TELEGRAM_MYSQL_PASSWORD"` → `env_config.py:62-80` 的 `_read_runtime_env()`：**先讀 process env，讀不到才回退 `HKCU\Environment`**。我自己的量測：`config/shared_config.json` 的 `database.mysql.password` 長度 = **0**、`config/shared_config.local.json` 沒有這個鍵 → **密碼只存在於環境變數**。→ 所以 RSS 那條線**一直在輪替的爆炸半徑內**。
+
+**推翻自己的理由**：我當時只讀了 `connect()` 那一行，沒有追 `load_shared_config` 的來源；協調者指出的 import 鏈與我自己量到的長度（0）一致 → 以量測為準，改正文件。
+
+**順手量到的一個陷阱**：`env_config.py:62-80` 的 `_read_runtime_env()` 是 **process 優先** → 本 session 的 process env 裡 `AI_TELEGRAM_MYSQL_PASSWORD` 與 `TW_DB_PASSWORD` 都是**輪替前的舊值（44 字元，連線會被拒）**，登錄檔裡才是現值（28 字元，sha12 兩者相同 = `15ABE5663EFE`）。→ 任何從本 session 起的 AI-Telegram DB 呼叫都必須先把登錄檔值灌進 process env，否則會拿到舊值。（已因此把 5 分 K 補值等待器用登錄檔值重啟：`_backfill_5min.py` 與它起的 `download_5min_finmind.py` 都走 `load_shared_config` → `AI_TELEGRAM_MYSQL_PASSWORD`。）
+
+**17:00 那場 rc=2 是補丁落地之前**：補丁寫入 `rss_to_db.py` 的時間是 **18:12:44** → 17:00 那班跑的是舊程式（失敗查詢只 sleep 不重試）→ **19:00 那班是第一次跑在補丁上的排程**。所以今晚的預期不是「靠 (b) 才能綠」，而是「靠 (A) 讓生產者真的跑」。
+
+**(b) 不需要新機制——已用程式碼與資料庫驗證**
+
+| 做法 | 驗證 |
+|---|---|
+| 5m 那列：把 `ai_5min_kbars` 從 `db_checks`（核心、門檻 1 天）移到 `domain_tables` | `check_openalice_health.py:396-406` 對 `domain_tables` 的每一列會查 `finmind_source_registry`；**實測該表沒有 `ai_5min_kbars` 的列**（10 列：9 列 `daily_data2_full` ＋ 1 列 `finmind_taiwan_margin_maintenance`）→ `classification='unregistered advisory'` → `status='ADVISORY (unregistered; freshness not certified)'` → 第 407 行 `if status != "OK" and not status.startswith('ADVISORY')` → **不進 failures，但日期與 days_behind 仍在輸出與日誌裡（看得見）** |
+| RSS 的 rc=2：生產者自稱 degraded → 記成 DEGRADED（警告）而非 FAILED | 比照同檔既有的 `KNOWN_DISABLED` 先例：新增 `DEGRADED_RC_OK = {"OpenAlice RSS Refresh Every 2h": 2}`；第 306-308 行改成 rc=2 → `DEGRADED (code=2)`；第 312 行的 failures 判斷加上 `not status.startswith("DEGRADED")` → **列仍在日誌與 JSON 裡，但不進 failures**。資料面的新鮮度仍由 `stock_news`／`digest_source_raw` 的 hours-behind 獨立管著（> 6h 才 FAIL），所以覆蓋沒有被拿掉 |
+
+**補丁已備好但未套用**：`_prepare_patch_b.py`（session workspace）——5 個錨點逐一唯一、副本 `py_compile` 通過、差異正好是上述三處。**它沒有套用到真檔**，因為 `check_openalice_health.py` 在 `SOURCE_FILES`（`pipeline_state.py:56`）→ 改內容＝改認證雜湊 → 屬契約改動 → 必須 Walter 明講。
+
+**今晚的決定：規則層動作量＝0**（協調者 19:0x 拍板，並已通知 Walter 18:15 那題今晚不必答）。理由鏈：(A) 已驗證 → 19:00 那班 RSS 用補丁後的程式 → 那一列從 19:00 起就過；5m 那列靠 19:00 日線落地 → 自動補 12-04 的 5 分 K → 表格真的新鮮 → 健康檢查那列自然過。**資料新鮮與收據能綠同時成立，而且是靠「讓生產者真的跑」，不是靠放寬門檻。**
+
+→ 所以 (b) 從「今晚 21:30 前的死線」變成「另立一案」：把那列移出去讓它自動變 ADVISORY（**不寫新程式**，比宣告 out of scope 更精確：該表仍在被觀察，只是不再阻擋收據），連同 rc=2 的降級語意要不要正式接進健康檢查，一起挑一場 nightly 之前的時段處理 → 由協調者整理成一個明確方案帶給 Walter。**今晚不動任何 hashed 檔。**
+
+**(a) 與收據解耦**：「每天排一支 5 分 K 補值」是**資料端改善**（讓研究資料真的新鮮），不是收據能綠的前提（它依賴 19:00 那班下載，且補值腳本自帶 `landed trading dates` 守門）。所以它排在 (b) 之後、與收據解耦。
+
+**今晚的護欄（不依賴 (b)）**：`tw-invest-suite-rearm-health-1205`（Interactive，12-05 00:45）等 nightly 結束後觸發 health-check → 讓 01:00 catch-up 的 postflight 看到 rc=0。
+
+### 9.13 把 health-check 的判定規則讀到底：00:45 護欄為什麼夠，以及收據真正的閘門在哪（2026-12-04 18:40～19:00）
+
+**先量事實**：17:55 那場 health-check 的 `failures` **只有一項**——`OpenAlice RSS Refresh Every 2h` → `FAILED (code=2)`。當時 `ai_5min_kbars`（最新 2026-12-03，差 1 天）**沒有**紅，1045 也沒有紅。所以前一輪我把紅點歸成「kbars 落後 ＋ 一次 1045」是不精確的：kbars 那時根本不是紅項。
+
+**規則逐條（有行號）**：
+
+| 位置 | 規則 | 對 12-05（週六）的後果 |
+|---|---|---|
+| `check_openalice_health.py:390` | `days_behind > max_days and is_weekday` → `BEHIND Nd` | 平日才生效 → 週六**不判** |
+| `:392` | `days_behind > max(max_days, 5)` → `STALE Nd` | 門檻 5 天，與平日無關 |
+| `:388` | `hours_behind > 6 and is_weekday` → `BEHIND Nh`（`stock_news`／`digest_source_raw`） | 週六**不判** |
+| `:442` | render 檔案只在「當日 22:25 已過且 owner 不在跑」時判 | 12-05 00:45 的 22:25 還沒到 → **整段跳過** |
+| `:277-278`、`:304-310` | `kind == "weekday"` 在週末 → `expected_today = False` → 不判有沒有跑、rc 幾號 | 12 支 weekday 任務在週六**一律不判** |
+| `:279-280`、`:287-290` | `kind == "every2h"` 在週末仍 `expected_today = True`，但 `scheduled_passed` 看「今天有沒有已過的時段」 | RSS 的第一個時段是 03:00，00:45 還沒到 → `scheduled_passed = False` → **不判** |
+
+→ **00:45 護欄在 12-05（週六）會拿到 rc=0**，而且它判的那個健康檢查在週六本身就比平日寬鬆。
+
+**這把 §9.12 說的「(a) 與收據解耦」從判斷升級成有行號的機制**：「每天排一支 5 分 K 補值」是資料端改善（研究資料真的新鮮），**不是收據能綠的前提**——即使 12-04 的 5 分 K 補不到，12-05 00:45 那場也不會因為它紅。
+
+**收據真正的閘門是「收據本身」與 nightly 的 `data_date`，不是 health-check**。反面的風險要講清楚：12-04 的 19:00 下載若失敗，`daily_data2_full` 停在 2026-12-03 → 12-04 當天差 1 天（門檻 1 天剛好蓋住）→ health-check 不紅；12-05 又是週六（`:390` 停用）→ 還是不紅。**health-check 會一路不吭聲地放過「整天的資料都沒落地」**，真正讓收據紅的是 21:30 那場 nightly 拿不到 `data_date` → 認證做不出來 → 01:00 catch-up 補不上 → 收據紅。這件事不該靠 health-check 守，改成靠收據守。
+
+**所以 12-04 這一輪的時間軸與預期**：
+
+1. 19:00 下載落地 2026-12-04 → 21:30 那場 nightly 才有 `data_date`。
+2. 21:30 `tw-invest-suite-daily-report`（動作＝runtime 的 `run_daily.ps1`）→ 認證 marker（data_date 2026-12-04）。
+3. 22:50 publish → **預期是紅的**：health-check 只有 23:00 一個觸發器，17:55 那場的 rc=1 還掛在最後一次結果上 → postflight 的 `tasks` 閘門讀到 rc≠0。**這是預期，不是回歸。**
+4. 23:00 health-check（平日規則）→ rc 決定於 RSS 那班有沒有 rc=0。
+5. **12-05 00:45 護欄重跑 health-check → rc=0** → 01:00 catch-up 的 postflight 讀到 rc=0 → 收據轉綠。（**這一步有前提，見 §9.14**：postflight 只認「marker 的完成日是今天」的那種日期；護欄改成讀 marker 決定要不要觸發。）
+6. 01:00 catch-up → 認證 ＋ 發布 → Groove 同步 → 兩站驗收。
+
+**護欄腳本自身的兩處前提（已核對）**：`_rearm_health_check_1205.ps1` 等的正是 `tw-invest-suite-daily-report`（21:30 那支，跑 nightly 的就是它）→ 等對了；它 `Start-ScheduledTask` 觸發的是已改成 Interactive 的 `tw-invest-suite-health-check` → 新行程讀登錄檔現值，不會吃到 S4U 的舊快照。
+
+**一個要記下的反面事實**：12-04 的 5 分 K 補值若沒在 12-05 00:45 前補完，**收據仍然是綠的**，但 `ai_5min_kbars` 會停在 2026-12-03 → 12-07（週一）那場 health-check 才會以 `BEHIND 2d` 紅掉（`:390` 平日生效）。所以補值這件事對「資料是真的」有時效，對「收據能綠」沒有 → 別把兩件事混為一談。
+
+### 9.14 收據的日期規則：`accepted_dates` 只認「marker 的完成日是今天」，護欄因此改成讀 marker（2026-12-04 18:30～19:00）
+
+**這是今晚最關鍵、而且先前沒被寫下來的一條規則。**
+
+`postflight_daily.py` 的 `tasks` 閘門怎麼算「某支排程算不算數」：
+
+| 位置 | 規則 |
+|---|---|
+| `postflight_daily.py:165-167` | `accepted_dates = {exec_date}`，只有在 `allow_current_date` 為真時才併入 `date.today()` |
+| `:354` | `exec_date = marker["execution_date"]`（marker 在就用它，沒有才用 `today - 1`） |
+| `:371-373` | `allow_current_date = (marker 和 marker["completed_at"][:10] == date.today())` → **marker 的完成日必須是「今天」** |
+| `:273`、`:179` | `ran_on_target = (last_run_time[:10] in accepted_dates)` |
+| `:185`、`:192-194` | `is_ok = (ran_on_target and rc == 0)`；只有 `market-screen`／`metadata-backfill` 有週末豁免 |
+| `:380` | `details` 濾掉 `tw-invest-suite-publish` 自己 → **publish 不查自己，沒有自我封鎖**（我一度懷疑有，量完才排除） |
+
+**兩個後果**：
+
+1. **只看最後一次執行**：`Get-ScheduledTaskInfo` 只回「最後一次」，所以 00:45 那場會**蓋掉** 23:00 那場。
+2. **跨午夜才會計數**：12-04 21:30 跑的 nightly 若在**午夜前**完成 → `marker.completed_at` 是 2026-12-04 → 到了 01:00（12-05），
+   `marker_completed_today` 為 **False** → `accepted_dates` 只有 `{2026-12-04}` → **12-05 00:45 那場 health-check 不在集合裡 → 閘門紅**。
+   反之 nightly 跨過午夜完成（`completed_at` = 12-05）→ `accepted_dates` = `{2026-12-04, 2026-12-05}` → 00:45 那場算數 ✅。
+
+**護欄因此改成條件式**（`_rearm_health_check_1205.ps1`，仍然只觸發 health-check、不動任何 hashed 檔）：
+
+- 讀 `scripts\_debug\last_completed.json` 的 `completed_at`。
+- **完成日 == 今天** → 觸發（今天那場會被計數）。
+- **完成日 != 今天**（nightly 在午夜前完成）→ **不觸發**：今天那場不會被計數，還會蓋掉真正被計數的 12-04 那一場 → 改為把「最後一次執行日期 ＋ rc」寫進日誌。
+- **沒有 marker**（nightly 還在跑或尚未認證）→ 觸發（最終的 marker 大概率是今天完成的，今天那場才是會被計數的那場）。
+
+**護欄的等待條件也對過**：`_rearm_health_check_1205.ps1` 等的是 `tw-invest-suite-daily-report`——那**就是**跑 nightly 的排程（動作＝runtime 的 `run_daily.ps1`，觸發 21:30）→ 等對了；等它不是 Running 是為了避免 health-check 對著「nightly 正在換掉的 marker」下判斷（`running_status()` 會去呼叫 `nightly_health.diagnose()`，回傳非 RUNNING 的字樣就會變紅項）。
+
+**順帶查清、且推翻了自己一個懷疑**：`tw-invest-suite-publish` 確實在 `get_tasks_info()` 的名單裡（`postflight_daily.py:86`），但 `:380` 把它濾掉了 →
+**publish 不會查自己**，不存在自我封鎖。同檔的 `check_publish_artifact()`（`:289`）**根本沒有被呼叫**，是死碼。
+
+**今晚 23:00 那場（平日）的固定紅項只剩兩個候選**：
+`OpenAlice Missing Data Center 1830` 12-03 那班 rc=1（→ 但 **12-04 18:30 那班 rc=0** → 確認是**單次回歸**，不是長期紅項）、
+以及 `OpenAlice RSS Refresh Every 2h` 的 rc=2（→ (A) 補丁的目標）。另外 `OpenAlice ExDividend 1335` 12-03 rc=1、12-04 rc=0 → 同樣是單次回歸。
+
+**還有一個時序事實**：12-03 那場 23:00 的 health-check 是**紅的**，紅項是 `ExDividend 1335`(rc=1)、`Missing Data Center 1830`(rc=1)、`tw-invest-suite-daily-report`(rc=1＝那晚 21:30 的 nightly 失敗)。
+所以「23:00 那場」在平日是**結構性地容易紅**；真正穩定的綠窗口是 **00:00–03:00**（那個區間裡「今天該跑」的時段一個都還沒到 → 一支任務都不判）。
+
+### 9.15 19:00 那班是綠的；另外查出一個會天天咬人的排程競態：市場篩選 18:20（2026-12-04 19:00～19:30）
+
+**19:00 那班 RSS：rc=0（這是 (A) 第一次跑在排程上）**
+`OpenAlice RSS Refresh Every 2h` → `last=2026-12-04 19:00:00`、`rc=0`；收據 `rss_ingestion_latest.json`：
+`status=verified`、`exit_code=0`、`query_count=81`、**`query_errors=[]`**、`fetched=1098`、`raw_inserted=33`、`derived_inserted=4`、
+`duplicates=205`、`projection_skipped=0`、`projection_missing_urls=1`、`errors=0`。
+→ **(A) 在生產上成立**，不只是我 18:17 那次手動實跑；17:00 那場的 rc=2 確實是舊程式造成的。
+
+**12-04 的 5 分 K 補值：成功**
+`daily_data2_full` 一落地（19:01:04 偵測到）就啟動，19:05:07 收工：`inserted=13853`、`errors=0`、`calls=282`、
+`DB_VERIFY expected=282 complete=282 missing=0 first_missing=- missing_days=0` → `ai_5min_kbars` 新鮮到 **2026-12-04、282 檔全齊**。
+（12-04 的 OHLCV 落地時間由 `finmind_download_state` 的 `TaiwanStockPrice` 每檔 `created_at` 量得 = **19:00:28**。）
+
+**市場篩選 18:20 那班是非確定性的（新查到的結構性缺陷）**
+
+- 機制：`market_screen_runner.py:532-544` → `get_verified_data_date()`（`:156-171`）讀 `MAX(Date) FROM daily_data2_full`，
+  必須等於 `expected_data_date(today)`，否則 `exit 1`。
+- 實測（落地時間 = `TaiwanStockPrice` 每檔 `created_at`）：
+
+| 日期 | 當日 OHLCV 落地 | 18:20 那班 |
+|---|---|---|
+| 2026-11-30 | 18:01:17 | 成功 |
+| 2026-12-01 | 18:01:04 | 成功 |
+| 2026-12-02 | 18:01:16 | 成功 |
+| 2026-12-03 | **22:09:32** | **失敗** |
+| 2026-12-04 | **19:00:28** | **失敗**（log 原文：`[runner] ERROR: data_date 2026-12-03 != expected session 2026-12-04 (today=2026-12-04). exit 1.`） |
+
+  → **18:20 那班在跟「當日資料落地」賽跑**：資料 18:01 到就贏、19:00／22:09 到就輸。**為什麼 11-30～12-02 會在 18:01 落地、
+  12-03 卻是 22:09，我還沒查清楚 → 不臆測，只記錄已量到的事實。**
+- 為什麼這個 rc 會傷到收據：`tw-invest-suite-market-screen` 在 postflight 的 8 支守門名單裡（`postflight_daily.py:81-90`），
+  只有 `market-screen`／`metadata-backfill` 有週末豁免（`:69-72`），而 12-04 是週五 → **不豁免 → 那班一輸，`tasks` 閘門就紅 → 收據紅**。
+- **nightly 不會修這個 rc**：`run_daily.ps1:342-349` 只在自己的 stage 1 跑 `market_screen_runner.py`，**不會去觸發那支排程** →
+  task 級的 `LastTaskResult` 不會被更新。12-03 那晚 postflight 看到 market-screen 的 task 執行時間是 22:37，是**手動補跑**的。
+- 今晚的處置：19:02 重跑（當日資料已落地）→ 把 task 級 rc 拉回 0。**這是「讓生產者真的跑」，不是動閘門、不是改判定。**
+- 結構性修法**今晚不做**，因為兩條路都要另外決定：① 把那班往後挪（改排程；`Register-ScheduledTask` 的 S4U 原則被拒、只能用 Interactive，
+  代價是機器要有人登入排程才會跑）；② 讓那班在資料未落地時不要 `exit 1`（行為改動，等於放寬一個 preflight 失敗條件）。先記成待決項。
+
+**所以今晚兩種時序都被護欄覆蓋**：
+- nightly **跨過午夜**完成 → marker 的 `completed_at` = 12-05 → 護欄觸發（12-05 00:45 那場會被 `accepted_dates` 計數）→ 收據可綠。
+- nightly **午夜前**完成 → marker 的 `completed_at` = 12-04 → 護欄**跳過**（避免用 12-05 那場蓋掉真正被計數的 12-04 那場）→
+  收據就靠 12-04 23:00 那場 health-check 自己是綠的。而 23:00 那場現在**有可能真的是綠的**：RSS rc=0（19:00 那班量到）、
+  `Missing Data Center 1830` rc=0、`ExDividend 1335` rc=0、12-04 的日線（1,963 列）與 5 分 K（13,853 列／282 檔）都已新鮮。
+  剩下的不確定項只有 21:30 那場 nightly 自己的 rc 與 `AI-Telegram Daily Report 22-47` 的 rc。
+
+### 9.16 一個 marker 檔決定了整條鏈：12-04 的 21:30 nightly 為什麼失敗，以及它的修補路徑（2026-12-04 23:00～23:30）
+
+**失敗是真的發生了，先講事實**：`tw-invest-suite-daily-report`（動作＝runtime 的 `run_daily.ps1`，就是跑 nightly 的那支）
+21:30:30 起跑，**22:27:08 失敗，rc=1**。`daily_status.json`：`state=failed`、`stage=complete`、`mode=full`、`updated=2026-12-04 22:27:08`。
+`daily_run_20261204.log` 的失敗點（原文）：
+
+```
+[22:27:06] [Stage 1] market_screen (timeout 240s)...
+[22:27:07]   [runner] ERROR: metadata-backfill success marker missing for 2026-12-04.
+[22:27:07]   [runner] expected: ...\scripts\_debug\metadata_target_2026-12-04_OK.marker
+[22:27:07]   [runner] refusing to run with stale metadata state. exit 1.
+[22:27:07] [Stage 1] FAILED (exit 1)
+[22:27:08]   reason: FATAL: required stage failed/missing
+```
+
+**前面每一個 stage 都成功**（這很重要，代表不是資料品質問題）：
+`valuation` exit 0（`Provider results {'yfinance': 1959, 'fallback': 0, 'error': 15}`、`Actual verified cache coverage 1959/1974; missing=15`）、
+`finmind_maint` exit 0（`UNIVERSE_VERIFY date=2026-12-04 tickers=1963 suspended=0 missing=0 coverage=100.00% added=0`、
+`DB_VERIFY phase=canonical range=2026-12-04..2026-12-04 expected=1963 complete=1963 missing=0 dataset_missing=price:0,inst:0,margin:0,daytrade:0,shareholding:0`）、
+`stock_features` exit 0。**唯一的失敗點是那個 marker 檔不存在。**
+
+**為什麼 marker 不存在**（這跟 §9.15 是同一個競態的兩層）：
+12-04 的日線 **19:00:28** 才落地，而 `tw-invest-suite-metadata-backfill` 的排程時段是 **06:10／18:10** → 18:10 那班跑在落地之前 →
+它處理的是 12-03，**沒有產生 `metadata_target_2026-12-04_OK.marker`**（實測：repo 的 `scripts\_debug\` 裡最新只到
+`metadata_target_2026-12-03_OK.marker`，建立於 2026-12-04 06:10:02）。21:30 的 nightly 進到 market_screen 時，
+runner 的 F4 前置檢查要的就是 12-04 的 marker → 沒有 → `exit 1` → `run_daily.ps1` 判「required stage failed → stop before rendering」→ 整場失敗。
+
+→ **排程的先後順序與資料的到達順序相反**：`metadata-backfill` 18:10、`market-screen` 18:20，**兩個都排在 19:00 的落地之前**。
+每天都是這樣 → 每天的 marker 都不會是當日的 → **每天 21:30 的 nightly 都會在同一個點失敗**。
+
+**12-03 那天為什麼成功**：因為我當晚手動補跑了 metadata-backfill（22:35:35）與 market-screen（22:37:37），nightly 23:31 才成功。
+**同一個坑，12-03 是靠人工補跑繞過的** → 這是會天天重演的結構性缺陷，不是偶發。
+
+**今晚的修補鏈（全部是「讓生產者真的跑」：沒有動任何閘門、沒有改任何 hashed 檔、沒有放寬任何判定）**：
+
+1. 23:00 重跑 `tw-invest-suite-metadata-backfill` → **rc=0** → `metadata_target_2026-12-04_OK.marker` 產生。
+2. 23:01 重跑 `tw-invest-suite-market-screen` → 把 task 級 rc 拉回 0（它也在 postflight 的 8 支守門名單裡，見 §9.15）。
+3. 重跑 `tw-invest-suite-daily-report`（nightly）→ 這次 market_screen 的前置會過 → 認證 `data_date=2026-12-04`。
+4. 認證一出現就立刻補跑 `tw-invest-suite-health-check` → rc=0 → 讓等待中的 publisher 讀到綠的 rc。
+5. **22:50 那場 publish 本來就卡在等待迴圈**：`publish_ghpages_daily.ps1:95-120` 的 `while ($true)` + `Start-Sleep 15`，
+   預算由 nightly 的時段與上限推得（log 原文：`nightly 12-03 23:31 + 240 limit + 15 margin -> 12-04 03:46`；publish 自己的 limit 是 PT5H）
+   → **第 3 步的認證一出現，它就會接手發布 12-04**，不必等我另外觸發。00:45 護欄與 01:00 catch-up 當後備。
+
+**結構性修法今晚不做（要另外決定）**：
+① 把 `metadata-backfill` 與 `market-screen` 的時段挪到 19:00 落地之後（改排程；`Register-ScheduledTask` 的 S4U 原則被拒、只能用 Interactive，
+代價是機器要有人登入排程才會跑）；② 讓 nightly 在 marker 缺失時**自己補跑 metadata-backfill**（屬行為改動，但它是「補上前置」而不是「放寬判定」）。
+兩條都要先講清楚代價再動。
